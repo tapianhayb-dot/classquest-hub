@@ -1,0 +1,2451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassQuest Hub: Avatares Gigantes para Aula</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ui-zoom: 1;
+            --avatar-zoom: 1.45;
+        }
+
+        html {
+            font-size: calc(17px * var(--ui-zoom));
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #090712;
+            background-image: radial-gradient(circle at 50% 0%, #1b1433 0%, #090712 65%, #040308 100%);
+            overflow-x: hidden;
+        }
+
+        .kid-avatar-emoji {
+            font-size: calc(3.35rem * var(--avatar-zoom)) !important;
+            line-height: 1 !important;
+        }
+        .kid-avatar-img {
+            width: calc(4.25rem * var(--avatar-zoom)) !important;
+            height: calc(4.25rem * var(--avatar-zoom)) !important;
+        }
+        .lane-avatar-emoji {
+            font-size: calc(2.2rem * var(--avatar-zoom)) !important;
+            line-height: 1 !important;
+        }
+        .lane-avatar-img {
+            width: calc(2.75rem * var(--avatar-zoom)) !important;
+            height: calc(2.75rem * var(--avatar-zoom)) !important;
+        }
+
+        .shake-light { animation: shake 1.3s infinite alternate; }
+        .shake-medium { animation: shake 0.55s infinite; }
+        .shake-hard {
+            animation: shake 0.16s infinite;
+            filter: drop-shadow(0 0 28px rgba(255, 69, 0, 0.9));
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            25% { transform: translate(-2px, -1px) rotate(-1deg); }
+            50% { transform: translate(1px, 2px) rotate(1deg); }
+            75% { transform: translate(-1px, 1px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        @keyframes kidHop {
+            0% { transform: scale(1) translateY(0); }
+            35% { transform: scale(1.24) translateY(-10px) rotate(-4deg); }
+            70% { transform: scale(1.1) translateY(-2px) rotate(4deg); }
+            100% { transform: scale(1) translateY(0) rotate(0deg); }
+        }
+        .kid-hop {
+            animation: kidHop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes floatScore {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+            45% { opacity: 1; transform: translate(-50%, -28px) scale(1.3); }
+            100% { opacity: 0; transform: translate(-50%, -64px) scale(1.05); }
+        }
+        .floating-score {
+            position: fixed;
+            z-index: 1300;
+            pointer-events: none;
+            animation: floatScore 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.95);
+        }
+
+        .flying-kid {
+            position: fixed;
+            z-index: 999;
+            pointer-events: none;
+            transition: all 0.72s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lava-indicator-text {
+            writing-mode: vertical-lr;
+            transform: rotate(180deg);
+            text-orientation: mixed;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.6) translateY(24px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .podium-card {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .dock-window {
+            backdrop-filter: blur(14px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+            container-type: inline-size;
+        }
+
+        .dock-window.is-focused {
+            position: fixed !important;
+            inset: 0.65rem !important;
+            z-index: 45 !important;
+            width: auto !important;
+            height: auto !important;
+            max-height: none !important;
+            overflow-y: auto !important;
+            margin: 0 !important;
+        }
+
+        .kids-responsive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+            gap: 0.7rem;
+        }
+
+        .teams-responsive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 0.7rem;
+        }
+
+        @container (max-width: 480px) {
+            .kids-responsive-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .teams-responsive-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.45); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 10px; }
+    
+        .mini-stars-float {
+            position: fixed;
+            right: 1rem;
+            bottom: 4.5rem;
+            width: min(320px, calc(100vw - 2rem));
+            max-height: 68vh;
+            z-index: 48;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+        }
+
+        .seat-slot {
+            min-height: 108px;
+            transition: all 0.18s ease;
+        }
+        .seat-slot.drag-over {
+            border-color: #22d3ee !important;
+            background-color: rgba(8, 145, 178, 0.22) !important;
+            transform: scale(1.02);
+        }
+        .draggable-kid-chip {
+            cursor: grab;
+            user-select: none;
+        }
+        .draggable-kid-chip:active {
+            cursor: grabbing;
+        }
+
+    </style>
+</head>
+<body class="min-h-screen text-white flex flex-col justify-between p-2 sm:p-3 gap-3">
+
+    <!-- CAPA DE AUDIO -->
+    <div id="audio-modal" class="fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-4 text-center">
+        <div class="bg-slate-900 border-4 border-amber-500 rounded-[2rem] p-6 sm:p-8 max-w-md shadow-2xl">
+            <span class="text-7xl mb-3 block">🔊⚡</span>
+            <h2 class="text-3xl sm:text-4xl font-black text-amber-400 mb-2">CLASSQUEST HUB</h2>
+            <p class="text-slate-300 text-base mb-5">Activa el sonido para la clase. Emojis e íconos gigantes para primaria y zoom independiente.</p>
+            <button onclick="unlockAudioAndStart()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xl px-6 py-4 rounded-2xl w-full transition-all shadow-lg active:scale-95">
+                🔌 CONECTAR AUDIO Y ENTRAR
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DE PERSONALIZACIÓN DE EMOJIS / PNGS / FOTOS -->
+    <div id="icons-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto backdrop-blur-md">
+        <div class="bg-slate-900 border-4 border-cyan-400 rounded-[2rem] p-4 sm:p-6 max-w-4xl w-full shadow-[0_0_50px_rgba(34,211,238,0.3)] my-auto">
+            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3 mb-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-cyan-400 uppercase tracking-wide flex items-center gap-2">
+                        🎨 SUBIR EMOJIS O ÍCONOS POR ALUMNO
+                    </h2>
+                    <p class="text-slate-400 text-xs">Sube PNG, JPG, WEBP o SVG (o pega un emoji) y queda guardado automáticamente.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-3 py-2 rounded-xl text-xs cursor-pointer transition-all shadow">
+                        📁 Subir Varios a la Vez
+                        <input type="file" accept="image/*" multiple class="hidden" onchange="uploadMultipleIcons(event)" />
+                    </label>
+                    <button onclick="restoreDefaultEmojis()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-black px-3 py-2 rounded-xl text-xs transition-all">
+                        ↺ Restaurar
+                    </button>
+                </div>
+            </div>
+
+            <div id="emoji-editor-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[56vh] overflow-y-auto pr-1"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-800">
+                <span id="icon-storage-status" class="text-xs text-emerald-400 font-bold">✅ Todo cambio se guarda automáticamente.</span>
+                <button onclick="closeIconsModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-6 py-2.5 rounded-xl text-sm shadow-lg active:scale-95 transition-all">
+                    ✅ LISTO Y APLICAR
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE CEREMONIA DE PREMIACIÓN (PODIO Y ESTRELLAS) -->
+    <div id="awards-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-3 sm:p-6 overflow-y-auto backdrop-blur-md">
+        <div class="bg-slate-900 border-4 border-amber-400 rounded-[2rem] p-4 sm:p-7 max-w-5xl w-full shadow-[0_0_60px_rgba(245,158,11,0.4)] my-auto">
+            <div class="text-center mb-4">
+                <span class="bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest">
+                    🎁 PREMIO DE LA RONDA: <span id="award-prize-display" class="text-white">⭐ STICKER ESPECIAL</span>
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black text-amber-400 mt-2 tracking-wide uppercase drop-shadow">
+                    🏆 ¡CUADRO DE HONOR Y PREMIACIÓN! 🏆
+                </h2>
+                <p id="awards-subtitle" class="text-slate-300 text-sm mt-1 font-bold">¡Felicitaciones a nuestros exploradores!</p>
+            </div>
+
+            <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end my-4"></div>
+
+            <div class="bg-slate-950/80 border-2 border-slate-800 rounded-2xl p-3 mt-3">
+                <h3 class="text-xs uppercase tracking-widest text-slate-400 font-black mb-2 flex items-center justify-between">
+                    <span>📋 RANKING GENERAL</span>
+                    <span class="text-amber-400">TOP CLASE</span>
+                </h3>
+                <div id="awards-full-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 mt-4">
+                <button onclick="playVictorySFX()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-sm shadow-lg active:scale-95 transition-all">
+                    🎺 ¡FANFARRIA!
+                </button>
+                <button onclick="closeAwardsModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black px-5 py-2.5 rounded-xl text-sm active:scale-95 transition-all">
+                    ✖️ CERRAR
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CABECERA + CONTROL DE TAMAÑO XL Y EMOJIS GIGANTES + SELECTOR DE VENTANAS -->
+    <header class="w-full mx-auto bg-slate-900/95 border border-slate-700/70 p-2.5 sm:p-3 rounded-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <h1 id="app-title-heading" class="text-xl sm:text-2xl font-black text-amber-400 uppercase tracking-wide truncate flex items-center gap-1.5">
+                🌋 CLASSQUEST HUB
+            </h1>
+            <span id="header-prize-badge" class="hidden md:inline-block text-xs bg-amber-500/15 border border-amber-400/40 text-amber-300 px-2.5 py-0.5 rounded-full font-black truncate">
+                ⭐ Sticker Especial
+            </span>
+        </div>
+
+        <!-- SELECTOR DE VENTANAS + ZOOM DE TEXTO Y EMOJIS -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-slate-800">
+            <button id="toggle-win-hazard" onclick="toggleDockWindow('hazard')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">
+                🌋 Amenaza
+            </button>
+            <button id="toggle-win-points" onclick="toggleDockWindow('points')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">
+                🏁 Pista
+            </button>
+            <button id="toggle-win-games" onclick="toggleDockWindow('games')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">
+                🎡 Ruleta/Bomba
+            </button>
+            <button id="toggle-win-teams" onclick="toggleDockWindow('teams')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">
+                🛡️ Equipos
+            </button>
+            <button id="toggle-win-seating" onclick="toggleDockWindow('seating')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">
+                🪑 Puestos
+            </button>
+            <button id="toggle-win-awards" onclick="toggleDockWindow('awards')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">
+                🚁 Rescate
+            </button>
+            <span class="text-slate-700 mx-0.5">|</span>
+            <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5">
+                <button onclick="adjustUiZoom(-0.08)" title="Reducir texto" class="px-1.5 text-xs font-black text-slate-300 hover:text-amber-300">A-</button>
+                <span id="zoom-level-label" class="text-[11px] font-black text-amber-300 min-w-[38px] text-center">100%</span>
+                <button onclick="adjustUiZoom(0.08)" title="Agrandar texto" class="px-1.5 text-xs font-black text-slate-300 hover:text-amber-300">A+</button>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-900 border border-cyan-500/40 rounded-lg px-1.5 py-0.5">
+                <button onclick="adjustAvatarZoom(-0.15)" title="Reducir emojis" class="px-1.5 text-xs font-black text-cyan-300 hover:text-white">🙂-</button>
+                <span id="avatar-zoom-label" class="text-[11px] font-black text-cyan-300 min-w-[38px] text-center">145%</span>
+                <button onclick="adjustAvatarZoom(0.15)" title="Hacer emojis gigantes" class="px-1.5 text-xs font-black text-cyan-300 hover:text-white">🤩+</button>
+            </div>
+            <button id="btn-mini-stars" onclick="toggleMiniStarsWindow()" title="Abrir mini ventana solo con nombres y estrellas" class="px-2.5 py-1 rounded-lg text-xs font-black border border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-all">
+                ⭐ Mini Nombres
+            </button>
+            <button id="btn-compact-mode" onclick="toggleCompactMode()" title="Optimizar para ventana esquinada / mitad de pantalla" class="px-2.5 py-1 rounded-lg text-xs font-black border border-cyan-500/40 bg-cyan-950/50 text-cyan-300 hover:bg-cyan-900/60 transition-all">
+                📐 Esquinado
+            </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+            <div class="bg-slate-800 px-3 py-1 rounded-xl text-center border border-slate-700">
+                <span class="text-xs text-slate-400 font-bold mr-1">🚁</span>
+                <span id="saved-counter" class="text-base font-black text-emerald-400">0/10</span>
+            </div>
+            <div class="bg-slate-800 px-3 py-1 rounded-xl text-center border border-slate-700">
+                <span id="status-badge" class="text-xs font-black text-emerald-400 uppercase">Estable 🟢</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ESPACIO DE TRABAJO MULTIVENTANA -->
+    <main id="workspace-grid" class="w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-3 flex-grow items-start">
+
+        <!-- VENTANA 1: ESCENARIO DE AMENAZA + RESCATE -->
+        <section id="win-hazard" class="dock-window xl:col-span-6 bg-slate-950/90 border-2 border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden pl-14 sm:pl-20">
+
+            <!-- BARRA LATERAL DE PROGRESO DE AMENAZA -->
+            <div id="hazard-sidebar" class="absolute left-0 bottom-0 top-0 w-11 sm:w-16 bg-slate-900/95 border-r-2 border-slate-700 flex flex-col justify-between items-center py-4 z-10 shadow-2xl">
+                <div id="hazard-label-top" class="text-[10px] sm:text-xs font-black text-red-400 tracking-widest uppercase lava-indicator-text">LÍMITE 🚨</div>
+                <div class="text-[10px] sm:text-xs font-black text-amber-400 tracking-widest uppercase lava-indicator-text">AVANCE ⚡</div>
+                <div class="text-[10px] sm:text-xs font-black text-emerald-400 tracking-widest uppercase lava-indicator-text">SALVO 🟢</div>
+
+                <div class="absolute left-0 bottom-0 w-full bg-gradient-to-t from-red-700 via-orange-500 to-yellow-400 transition-all duration-1000 z-[-1]" id="hazard-level-bar" style="height: 0%;">
+                    <div class="absolute inset-0 bg-white/20 mix-blend-overlay animate-pulse"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800/80">
+                <div class="flex items-center gap-2">
+                    <span id="hazard-window-title" class="text-sm font-black uppercase tracking-wider text-amber-400">
+                        🌋 Escenario Volcán
+                    </span>
+                    <select id="hazard-select" onchange="onHazardChanged()" class="bg-slate-900 text-amber-300 font-black px-2.5 py-1 rounded-lg border border-amber-500/40 text-xs outline-none cursor-pointer">
+                        <option value="volcano">🌋 Volcán</option>
+                        <option value="shark">🦈 Tiburón</option>
+                        <option value="ufo">👾 Invasión</option>
+                        <option value="rocket">🚀 Cohete</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="openIconsModal()" class="text-xs bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 px-2.5 py-1 rounded-lg font-black">
+                        🎨 Íconos
+                    </button>
+                    <button onclick="toggleFocusWindow('hazard')" title="Ampliar o reducir ventana" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">
+                        ⛶
+                    </button>
+                    <button onclick="toggleDockWindow('hazard')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">
+                        —
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cronómetro e Ícono de Amenaza -->
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 relative py-1">
+                <div class="z-10 text-center">
+                    <div id="giant-timer" class="text-5xl sm:text-6xl font-black font-mono tracking-wider text-amber-400 bg-black/90 px-6 py-2.5 rounded-2xl border-2 border-amber-500/50 inline-block shadow-lg">
+                        06:00
+                    </div>
+                </div>
+
+                <div id="hazard-art-container" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-slate-700 flex items-center justify-center text-6xl sm:text-7xl shake-light shrink-0 select-none">
+                    <span id="hazard-emoji-art">🌋</span>
+                </div>
+            </div>
+
+            <!-- Zona de Rescate Rápido -->
+            <div class="bg-red-950/20 border border-red-500/30 p-3 rounded-2xl mt-2.5">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <h3 class="text-xs uppercase tracking-wider text-red-400 font-black">
+                        🚨 Toca al alumno al terminar para rescatarlo
+                    </h3>
+                    <span class="text-xs text-amber-300 font-black">Rescate = +Pts</span>
+                </div>
+                <div id="danger-zone" class="kids-responsive-grid"></div>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA MULTIVENTANA -->
+        <div id="side-windows-stack" class="xl:col-span-6 flex flex-col gap-3">
+
+            <!-- VENTANA 2: PISTA VISUAL DE PUNTOS PARA PRIMARIA -->
+            <section id="win-points" class="dock-window bg-slate-900/95 border-2 border-amber-500/40 rounded-3xl p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-amber-400 uppercase tracking-wide">
+                            🏁 Pista Visual de Puntos
+                        </h3>
+                        <span id="leader-pill" class="text-xs bg-yellow-400 text-slate-950 px-2.5 py-0.5 rounded-full font-black">
+                            👑 Líder: —
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <div class="flex bg-slate-950 p-0.5 rounded-xl border border-slate-800">
+                            <button onclick="setPointStep(1)" data-step="1" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+1</button>
+                            <button onclick="setPointStep(2)" data-step="2" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+2</button>
+                            <button onclick="setPointStep(3)" data-step="3" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+3</button>
+                            <button onclick="setPointStep(5)" data-step="5" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+5</button>
+                        </div>
+                        <button id="btn-sort-points" onclick="toggleSortByPoints()" title="Ordenar por posición" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-black border border-slate-700">
+                            🏆 Podio/Pista
+                        </button>
+                        <button onclick="toggleFocusWindow('points')" title="Ampliar o reducir ventana" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">
+                            ⛶
+                        </button>
+                        <button onclick="toggleDockWindow('points')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">
+                            —
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quick-points-grid" class="flex flex-col gap-2.5 max-h-[470px] overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- VENTANA 3: RULETA SPIN THE WHEEL + TINGO TINGO TANGO -->
+            <section id="win-games" class="dock-window bg-slate-900/95 border-2 border-purple-500/40 rounded-3xl p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+                    <h3 class="text-base font-black text-purple-300 uppercase tracking-wide">
+                        🎡 Ruleta & Tingo-Tingo-Tango
+                    </h3>
+                    <div class="flex items-center gap-1.5">
+                        <button id="tab-wheel" onclick="switchMiniGameTab('wheel')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-purple-500 text-slate-950 transition-all">
+                            🎡 Ruleta
+                        </button>
+                        <button id="tab-bomb" onclick="switchMiniGameTab('bomb')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300 hover:text-white transition-all">
+                            💣 Tingo-Tango
+                        </button>
+                        <button onclick="toggleFocusWindow('games')" title="Ampliar o reducir ventana" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">
+                            ⛶
+                        </button>
+                        <button onclick="toggleDockWindow('games')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">
+                            —
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUBMODO 1: RULETA -->
+                <div id="panel-wheel" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                    <div class="sm:col-span-5 flex flex-col items-center justify-center relative py-1">
+                        <div class="text-2xl leading-none select-none z-10 -mb-2">🔻</div>
+                        <canvas id="wheel-canvas" width="210" height="210" class="w-44 h-44 sm:w-48 sm:h-48 rounded-full border-4 border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.25)]"></canvas>
+                    </div>
+                    <div class="sm:col-span-7 flex flex-col gap-2.5">
+                        <div id="wheel-picked-box" class="bg-slate-950 border border-purple-500/35 rounded-2xl p-3 text-center min-h-[84px] flex flex-col items-center justify-center">
+                            <span class="text-xs text-slate-400 font-bold">Alumno elegido:</span>
+                            <div id="wheel-picked-name" class="text-lg sm:text-xl font-black text-amber-300 mt-0.5">¡Gira la ruleta!</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btn-spin-wheel" onclick="spinStudentWheel()" class="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-sm shadow active:scale-95 transition-all">
+                                🎯 GIRAR RULETA
+                            </button>
+                            <button onclick="awardPickedWheelKid(this)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3.5 rounded-xl text-sm shadow active:scale-95 transition-all">
+                                +Pts Elegido
+                            </button>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-300 font-bold cursor-pointer select-none">
+                            <input id="wheel-no-repeat" type="checkbox" class="rounded accent-purple-500 w-4 h-4" />
+                            <span>No repetir hasta que salgan todos</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- SUBMODO 2: TINGO TINGO TANGO -->
+                <div id="panel-bomb" class="hidden flex flex-col gap-2.5">
+                    <div class="bg-slate-950 border border-orange-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div id="bomb-stage-icon" class="w-16 h-16 rounded-2xl bg-slate-900 border-2 border-orange-400/50 flex items-center justify-center text-4xl shrink-0">
+                                💣
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs uppercase tracking-wider text-orange-400 font-black">Turno / Bomba Musical</div>
+                                <div id="bomb-current-kid" class="text-lg sm:text-xl font-black text-white truncate">Listo para empezar</div>
+                                <div id="bomb-substatus" class="text-xs text-slate-400 font-bold">Pasa rápido de alumno en alumno</div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-1.5 shrink-0">
+                            <button id="btn-toggle-bomb" onclick="toggleBombGame()" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs shadow active:scale-95 transition-all">
+                                ▶ Iniciar
+                            </button>
+                            <button onclick="awardCurrentBombKid(this)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs active:scale-95 transition-all">
+                                +Pts Turno
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VENTANA 4: EQUIPOS -->
+            <section id="win-teams" class="dock-window bg-slate-900/95 border-2 border-cyan-500/35 rounded-3xl p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+                    <h3 class="text-base font-black text-cyan-400 uppercase tracking-wide">
+                        🛡️ Equipos en Vivo
+                    </h3>
+                    <div class="flex items-center gap-1.5">
+                        <select id="team-count-select" onchange="generateTeams()" class="bg-slate-800 text-cyan-300 font-black px-2.5 py-1 rounded-lg border border-cyan-500/40 text-xs outline-none">
+                            <option value="2" selected>2 Equipos</option>
+                            <option value="3">3 Equipos</option>
+                            <option value="4">4 Equipos</option>
+                            <option value="5">5 Equipos</option>
+                        </select>
+                        <button onclick="generateTeams()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-black px-2.5 py-1 rounded-lg text-xs transition-all">
+                            🎲 Mezclar
+                        </button>
+                        <button onclick="toggleFocusWindow('teams')" title="Ampliar o reducir ventana" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">
+                            ⛶
+                        </button>
+                        <button onclick="toggleDockWindow('teams')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">
+                            —
+                        </button>
+                    </div>
+                </div>
+
+                <div id="teams-board" class="teams-responsive-grid max-h-[270px] overflow-y-auto pr-1"></div>
+            </section>
+
+            <!-- VENTANA 5: RESCATE Y PODIO -->
+            <section id="win-awards" class="dock-window bg-emerald-950/20 border-2 border-emerald-500/35 rounded-3xl p-3 sm:p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-emerald-500/20">
+                    <span class="text-sm font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                        🚁 Rescatados & Podio
+                    </span>
+                    <div class="flex items-center gap-1">
+                        <button onclick="toggleFocusWindow('awards')" title="Ampliar o reducir ventana" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">
+                            ⛶
+                        </button>
+                        <button onclick="toggleDockWindow('awards')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">
+                            —
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-emerald-950/25 border border-emerald-500/20 rounded-xl p-2.5 mb-2.5 flex flex-col gap-1.5 overflow-y-auto max-h-[195px]" id="safe-zone">
+                    <div class="text-center text-emerald-500/60 text-xs py-3 font-bold" id="empty-safe-message">
+                        🚁 Ningún alumno rescatado aún. ¡El 1.º gana medalla de Oro! 🥇
+                    </div>
+                </div>
+
+                <button onclick="openAwardsModal()" class="w-full mb-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-2.5 rounded-xl shadow-lg active:scale-95 transition-all uppercase tracking-wider text-xs flex items-center justify-center gap-1.5">
+                    🏆 VER PODIO DE PREMIACIÓN
+                </button>
+
+                <div id="game-message" class="bg-slate-950/90 border border-slate-800 p-2.5 rounded-xl text-center text-xs font-black text-amber-400">
+                    ¡Elige amenaza, tiempo, premio y pulsa INICIAR!
+                </div>
+            </section>
+
+
+            <!-- VENTANA 6: MAPA DE PUESTOS DEL AULA (ARRASTRAR Y SOLTAR) -->
+            <section id="win-seating" class="dock-window bg-slate-900/95 border-2 border-teal-500/40 rounded-3xl p-3 sm:p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+                    <div>
+                        <h3 class="text-base font-black text-teal-300 uppercase tracking-wide">
+                            🪑 Mapa de Puestos del Aula
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Arrastra cualquier alumno a un puesto o agrega/quita puestos. Puntos repartidos en cada asiento.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="addClassroomSeat()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs transition-all">
+                            + Puesto
+                        </button>
+                        <button type="button" onclick="removeClassroomSeat()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-black px-2.5 py-1 rounded-lg text-xs border border-slate-700 transition-all">
+                            - Puesto
+                        </button>
+                        <button type="button" onclick="autoAssignSeats()" class="bg-cyan-950 hover:bg-cyan-900 text-cyan-300 font-black px-2.5 py-1 rounded-lg text-xs border border-cyan-500/40 transition-all">
+                            ↺ Auto-ubicar
+                        </button>
+                        <button type="button" onclick="toggleFocusWindow('seating')" title="Ampliar o reducir ventana" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">
+                            ⛶
+                        </button>
+                        <button type="button" onclick="toggleDockWindow('seating')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">
+                            —
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pizarra de referencia visual del aula -->
+                <div class="mb-2.5 bg-slate-950/90 border border-slate-800 rounded-xl py-1.5 px-3 text-center text-xs font-black text-slate-400 tracking-widest uppercase">
+                    📺 PIZARRA / FRENTE DEL AULA
+                </div>
+
+                <!-- Grilla de puestos arrastrables -->
+                <div id="seating-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- BARRA DE CONTROL INFERIOR -->
+    <footer class="w-full mx-auto bg-slate-900/95 border-t-2 border-amber-500 p-2.5 sm:p-3 rounded-2xl flex flex-wrap gap-2 justify-between items-center">
+        <div class="flex flex-wrap items-center gap-2">
+            <select id="time-select" onchange="onSettingsChanged()" title="Tiempo de ronda" class="bg-slate-800 text-white font-black px-3 py-2 rounded-xl border border-slate-700 outline-none cursor-pointer text-xs">
+                <option value="240">⏱️ 4 Min</option>
+                <option value="360" selected>⏱️ 6 Min</option>
+                <option value="480">⏱️ 8 Min</option>
+                <option value="600">⏱️ 10 Min</option>
+            </select>
+
+            <select id="prize-select" onchange="updatePrizeLabel(); saveFullSession();" title="Premio de la ronda" class="bg-slate-800 text-amber-300 font-black px-3 py-2 rounded-xl border border-amber-500/40 outline-none cursor-pointer text-xs">
+                <option value="⭐ Sticker Especial">🎁 Sticker</option>
+                <option value="👑 Líder de Fila">🎁 Líder Fila</option>
+                <option value="🎵 Elegir Canción">🎁 Canción</option>
+                <option value="💎 +3 Puntos Extra">🎁 +3 Pts</option>
+                <option value="🍬 Dulce / Sorpresa">🎁 Sorpresa</option>
+            </select>
+
+            <button id="btn-start" onclick="startGame()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl transition-all shadow-lg active:scale-95 text-sm">
+                🚀 INICIAR
+            </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="openIconsModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-black px-3 py-2 rounded-xl transition-all border border-cyan-300 text-xs">
+                🎨 Subir Emojis
+            </button>
+            <button id="btn-music" onclick="toggleMusic()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl transition-all border border-slate-700 text-xs">
+                🎵 OFF
+            </button>
+            <span id="save-status-indicator" class="text-xs font-black text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">
+                💾 Guardado
+            </span>
+            <button onclick="exportSessionBackup()" title="Descargar respaldo .json" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs">
+                💾
+            </button>
+            <label title="Cargar respaldo .json" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs cursor-pointer">
+                📂
+                <input type="file" accept="application/json,.json" class="hidden" onchange="importSessionBackup(event)" />
+            </label>
+            <button onclick="resetGame(true)" title="Nueva ronda (mantiene puntos y emojis)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs">
+                🔄 Ronda
+            </button>
+            <button onclick="wipeAllStorage()" title="Reiniciar todo desde cero" class="bg-slate-900 hover:bg-red-950/60 text-red-400 font-bold px-2.5 py-2 rounded-xl border border-red-900/50 text-xs">
+                🗑️
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'classquest_custom_icons_v1';
+        const WINDOWS_KEY = 'classquest_active_windows_v1';
+        const SESSION_KEY = 'classquest_full_session_v1';
+
+        const initialKids = [
+            { id: 1, name: "Angélica M.", fullName: "Ramírez Valladolid Angélica Monserrat", emoji: "👧🏻", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 2, name: "Aurora G.", fullName: "González Torres Aurora Giselle", emoji: "👧🏼", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 3, name: "Victoria R.", fullName: "Loaiza Briceño Victoria Raphaela", emoji: "👧🏽", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 4, name: "Juan Diego", fullName: "Sarango Rosales Juan Diego Michael", emoji: "👦🏽", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 5, name: "Leonardo I.", fullName: "Celi Díaz Leonardo Ismael", emoji: "👦🏻", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 6, name: "Alice N.", fullName: "Alverca Garnica Alice Nicol", emoji: "👧🏼", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 7, name: "Ángel A.", fullName: "Masache Tamayo Ángel Adrián", emoji: "👦🏼", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 8, name: "Guadalupe", fullName: "Sarango Rosales Guadalupe del Cisne", emoji: "👧🏻", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 9, name: "Nireck N.", fullName: "Briceño Romero Nireck Nahelle", emoji: "👧🏾", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 },
+            { id: 10, name: "Leyre R.", fullName: "Leyre Ainara Romero Merino", emoji: "👧🏼", status: "danger", rank: null, rescueTime: null, stars: 0, points: 0 }
+        ];
+
+        const hazardPresets = {
+            volcano: { id: "volcano", label: "Volcán", art: "🌋", loseArt: "🥵", topLabel: "LAVA 🚨", activeMsg: "🔥 ¡VOLCÁN ACTIVO! ¡RESCATA AL QUE TERMINE!", loseMsg: "💥 ¡ERUPCIÓN! REVISANDO PODIO..." },
+            shark: { id: "shark", label: "Tiburón", art: "🦈", loseArt: "🌊", topLabel: "MAREA 🚨", activeMsg: "🌊 ¡MAREA ALTA! ¡RESCATA AL QUE TERMINE!", loseMsg: "🦈 ¡LA MAREA SUBIÓ! REVISANDO PODIO..." },
+            ufo: { id: "ufo", label: "Invasión", art: "👾", loseArt: "💫", topLabel: "INVASIÓN 🚨", activeMsg: "👾 ¡OVNIS CERCA! ¡RESCATA AL QUE TERMINE!", loseMsg: "💫 ¡RAYO LÁSER! REVISANDO PODIO..." },
+            rocket: { id: "rocket", label: "Cohete", art: "🚀", loseArt: "🌌", topLabel: "DESPEGUE 🚨", activeMsg: "🚀 ¡CUENTA REGRESIVA! ¡SUBE A LA NAVE!", loseMsg: "🌌 ¡EL COHETE DESPEGÓ! REVISANDO PODIO..." }
+        };
+
+        const teamThemes = [
+            { name: "Equipo Magma", badge: "🔥", border: "border-red-500/50", bg: "bg-red-950/25", titleColor: "text-red-400" },
+            { name: "Equipo Océano", badge: "🌊", border: "border-cyan-500/50", bg: "bg-cyan-950/25", titleColor: "text-cyan-400" },
+            { name: "Equipo Selva", badge: "🌿", border: "border-emerald-500/50", bg: "bg-emerald-950/25", titleColor: "text-emerald-400" },
+            { name: "Equipo Rayo", badge: "⚡", border: "border-yellow-500/50", bg: "bg-yellow-950/25", titleColor: "text-yellow-300" },
+            { name: "Equipo Galaxia", badge: "🌌", border: "border-purple-500/50", bg: "bg-purple-950/25", titleColor: "text-purple-300" }
+        ];
+
+        const quickPresets = ["🦊", "🐼", "🦁", "🦄", "🐸", "🐯", "🐨", "🐧", "🚀", "⚡", "🌟", "🦸"];
+        const wheelColors = ["#f59e0b", "#10b981", "#06b6d4", "#a855f7", "#ef4444", "#eab308", "#ec4899", "#3b82f6", "#14b8a6", "#f97316"];
+
+        let customIcons = {};
+        let activeWindows = { hazard: true, points: true, games: true, teams: true, awards: true, seating: true };
+        let focusedWindowKey = null;
+        let compactCornerMode = false;
+        let sortPointsDesc = false;
+        let currentPointStep = 3;
+        let currentHazard = "volcano";
+        let lastHighlightedKidId = null;
+        let uiZoom = 1;
+        let avatarZoom = 1.45;
+
+        let wheelAngle = 0;
+        let isSpinningWheel = false;
+        let wheelUsedIds = [];
+        let lastPickedWheelKidId = null;
+
+        let isBombRunning = false;
+        let bombInterval = null;
+        let bombIndex = 0;
+        let currentBombKidId = null;
+
+        let teams = [];
+        let kids = [];
+        let timerInterval = null;
+        let timeTotal = 360;
+        let timeRemaining = 360;
+        let isPlaying = false;
+
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicInterval = null;
+        let musicStep = 0;
+        let masterGain = null;
+
+        function adjustUiZoom(delta) {
+            uiZoom = Math.min(1.48, Math.max(0.84, +(uiZoom + delta).toFixed(2)));
+            applyUiZoom();
+            saveFullSession();
+        }
+
+        function adjustAvatarZoom(delta) {
+            avatarZoom = Math.min(2.2, Math.max(0.95, +(avatarZoom + delta).toFixed(2)));
+            applyUiZoom();
+            saveFullSession();
+        }
+
+        function applyUiZoom() {
+            document.documentElement.style.setProperty('--ui-zoom', uiZoom);
+            document.documentElement.style.setProperty('--avatar-zoom', avatarZoom);
+            const lbl = document.getElementById('zoom-level-label');
+            if (lbl) lbl.innerText = `${Math.round(uiZoom * 100)}%`;
+            const avLbl = document.getElementById('avatar-zoom-label');
+            if (avLbl) avLbl.innerText = `${Math.round(avatarZoom * 100)}%`;
+        }
+
+        function getHazardInfo() {
+            return hazardPresets[currentHazard] || hazardPresets.volcano;
+        }
+
+        function onHazardChanged() {
+            const sel = document.getElementById('hazard-select');
+            if (sel && hazardPresets[sel.value]) {
+                currentHazard = sel.value;
+            }
+            applyHazardVisuals();
+            saveFullSession();
+        }
+
+        function applyHazardVisuals() {
+            const h = getHazardInfo();
+            const heading = document.getElementById('app-title-heading');
+            const winTitle = document.getElementById('hazard-window-title');
+            const artEl = document.getElementById('hazard-emoji-art');
+            const topLbl = document.getElementById('hazard-label-top');
+            if (heading) heading.innerHTML = `${h.art} CLASSQUEST HUB`;
+            if (winTitle) winTitle.innerText = `${h.art} Escenario ${h.label}`;
+            if (artEl) artEl.innerText = h.art;
+            if (topLbl) topLbl.innerText = h.topLabel;
+        }
+
+        function setPointStep(stepVal) {
+            currentPointStep = stepVal;
+            document.querySelectorAll('.step-btn').forEach(btn => {
+                const s = parseInt(btn.getAttribute('data-step'), 10);
+                btn.className = s === stepVal
+                    ? "step-btn px-2.5 py-1 rounded-lg text-xs font-black bg-amber-500 text-slate-950 shadow transition-all"
+                    : "step-btn px-2.5 py-1 rounded-lg text-xs font-black text-slate-400 hover:text-white transition-all";
+            });
+            saveFullSession();
+            renderQuickPoints();
+        }
+
+        function toggleSortByPoints() {
+            sortPointsDesc = !sortPointsDesc;
+            const btn = document.getElementById('btn-sort-points');
+            if (btn) {
+                btn.className = sortPointsDesc
+                    ? "px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-black border border-amber-300"
+                    : "px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-black border border-slate-700";
+            }
+            renderQuickPoints();
+        }
+
+        function toggleCompactMode() {
+            compactCornerMode = !compactCornerMode;
+            focusedWindowKey = null;
+            const btn = document.getElementById('btn-compact-mode');
+            if (btn) {
+                btn.innerText = compactCornerMode ? "🖥️ Amplio" : "📐 Esquinado";
+                btn.className = compactCornerMode
+                    ? "px-2.5 py-1 rounded-lg text-xs font-black border border-cyan-300 bg-cyan-500 text-slate-950 transition-all"
+                    : "px-2.5 py-1 rounded-lg text-xs font-black border border-cyan-500/40 bg-cyan-950/50 text-cyan-300 hover:bg-cyan-900/60 transition-all";
+            }
+            if (compactCornerMode) {
+                activeWindows = { hazard: true, points: true, games: false, teams: false, awards: false };
+            } else {
+                activeWindows = { hazard: true, points: true, games: true, teams: true, awards: true };
+            }
+            saveActiveWindows();
+            applyActiveWindows();
+            saveFullSession();
+        }
+
+        function toggleFocusWindow(winKey) {
+            focusedWindowKey = (focusedWindowKey === winKey) ? null : winKey;
+            applyActiveWindows();
+        }
+
+        function loadActiveWindows() {
+            try {
+                const saved = localStorage.getItem(WINDOWS_KEY);
+                if (saved) activeWindows = { ...activeWindows, ...JSON.parse(saved) };
+            } catch (e) {}
+            applyActiveWindows();
+        }
+
+        function saveActiveWindows() {
+            try {
+                localStorage.setItem(WINDOWS_KEY, JSON.stringify(activeWindows));
+            } catch (e) {}
+        }
+
+        function toggleDockWindow(winKey) {
+            initAudioContext();
+            playChirp();
+            if (focusedWindowKey === winKey) focusedWindowKey = null;
+            activeWindows[winKey] = !activeWindows[winKey];
+            if (!Object.values(activeWindows).some(Boolean)) {
+                activeWindows.hazard = true;
+            }
+            saveActiveWindows();
+            applyActiveWindows();
+            saveFullSession();
+        }
+
+        function applyActiveWindows() {
+            const map = {
+                hazard: { el: document.getElementById('win-hazard'), btn: document.getElementById('toggle-win-hazard') },
+                points: { el: document.getElementById('win-points'), btn: document.getElementById('toggle-win-points') },
+                games: { el: document.getElementById('win-games'), btn: document.getElementById('toggle-win-games') },
+                teams: { el: document.getElementById('win-teams'), btn: document.getElementById('toggle-win-teams') },
+                awards: { el: document.getElementById('win-awards'), btn: document.getElementById('toggle-win-awards') },
+                seating: { el: document.getElementById('win-seating'), btn: document.getElementById('toggle-win-seating') }
+            };
+
+            Object.entries(map).forEach(([key, { el, btn }]) => {
+                const isOpen = !!activeWindows[key];
+                if (el) {
+                    el.classList.toggle('hidden', !isOpen);
+                    el.classList.toggle('is-focused', isOpen && focusedWindowKey === key);
+                }
+                if (btn) {
+                    btn.className = isOpen
+                        ? "px-2.5 py-1 rounded-lg text-xs font-black border border-amber-400 bg-amber-500 text-slate-950 transition-all shadow"
+                        : "px-2.5 py-1 rounded-lg text-xs font-black border border-slate-700 bg-slate-900 text-slate-400 hover:text-white transition-all";
+                }
+            });
+
+            const sideStack = document.getElementById('side-windows-stack');
+            const hazardEl = document.getElementById('win-hazard');
+            const hasSideOpen = activeWindows.points || activeWindows.games || activeWindows.teams || activeWindows.awards || activeWindows.seating;
+
+            if (activeWindows.hazard && hasSideOpen) {
+                hazardEl.className = "dock-window xl:col-span-6 bg-slate-950/90 border-2 border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden pl-14 sm:pl-20";
+                sideStack.className = "xl:col-span-6 flex flex-col gap-3";
+                sideStack.classList.remove('hidden');
+            } else if (activeWindows.hazard && !hasSideOpen) {
+                hazardEl.className = "dock-window xl:col-span-12 bg-slate-950/90 border-2 border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden pl-14 sm:pl-20";
+                sideStack.classList.add('hidden');
+            } else {
+                sideStack.className = "xl:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-3";
+                sideStack.classList.remove('hidden');
+            }
+
+            if (activeWindows.games) {
+                setTimeout(drawStudentWheel, 40);
+            }
+        }
+
+        function switchMiniGameTab(tab) {
+            const wheelPanel = document.getElementById('panel-wheel');
+            const bombPanel = document.getElementById('panel-bomb');
+            const tabWheel = document.getElementById('tab-wheel');
+            const tabBomb = document.getElementById('tab-bomb');
+
+            if (tab === 'bomb') {
+                wheelPanel.classList.add('hidden');
+                bombPanel.classList.remove('hidden');
+                tabBomb.className = "px-2.5 py-1 rounded-lg text-xs font-black bg-orange-500 text-slate-950 transition-all";
+                tabWheel.className = "px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300 hover:text-white transition-all";
+            } else {
+                bombPanel.classList.add('hidden');
+                wheelPanel.classList.remove('hidden');
+                tabWheel.className = "px-2.5 py-1 rounded-lg text-xs font-black bg-purple-500 text-slate-950 transition-all";
+                tabBomb.className = "px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300 hover:text-white transition-all";
+                drawStudentWheel();
+            }
+        }
+
+        function drawStudentWheel() {
+            const canvas = document.getElementById('wheel-canvas');
+            if (!canvas || !kids.length) return;
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const r = Math.min(cx, cy) - 4;
+            const slice = (Math.PI * 2) / kids.length;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            kids.forEach((kid, i) => {
+                const startAngle = wheelAngle + i * slice;
+                const endAngle = startAngle + slice;
+                const isUsed = document.getElementById('wheel-no-repeat')?.checked && wheelUsedIds.includes(kid.id);
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = isUsed ? "#334155" : wheelColors[i % wheelColors.length];
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "#090712";
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + slice / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = isUsed ? "#94a3b8" : "#090712";
+                ctx.font = "900 12px Fredoka, sans-serif";
+                const shortLabel = kid.name.split(" ")[0];
+                ctx.fillText(shortLabel, r - 9, 4);
+                ctx.restore();
+            });
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+            ctx.fillStyle = "#090712";
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = "#fbbf24";
+            ctx.stroke();
+        }
+
+        function spinStudentWheel() {
+            if (isSpinningWheel || !kids.length) return;
+            initAudioContext();
+            isSpinningWheel = true;
+
+            const noRepeat = !!document.getElementById('wheel-no-repeat')?.checked;
+            let pool = kids;
+            if (noRepeat) {
+                const available = kids.filter(k => !wheelUsedIds.includes(k.id));
+                if (available.length === 0) {
+                    wheelUsedIds = [];
+                } else {
+                    pool = available;
+                }
+            }
+
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+            const chosenIdx = kids.findIndex(k => k.id === chosen.id);
+            const slice = (Math.PI * 2) / kids.length;
+            const pointerAngle = -Math.PI / 2;
+            const targetSliceCenter = chosenIdx * slice + slice / 2;
+            const desiredMod = ((pointerAngle - targetSliceCenter) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const currentMod = ((wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            let deltaAngle = desiredMod - currentMod;
+            if (deltaAngle < 0) deltaAngle += Math.PI * 2;
+            deltaAngle += Math.PI * 2 * 5;
+
+            const startAngle = wheelAngle;
+            const duration = 2200;
+            const startTime = performance.now();
+            let lastTickSlice = -1;
+
+            function frame(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                const easeOut = 1 - Math.pow(1 - t, 3);
+                wheelAngle = startAngle + deltaAngle * easeOut;
+
+                const currentSliceIdx = Math.floor((((pointerAngle - wheelAngle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) / slice);
+                if (currentSliceIdx !== lastTickSlice) {
+                    lastTickSlice = currentSliceIdx;
+                    playTone(540 + (currentSliceIdx % 5) * 70, 'triangle', 0.045, 0.22);
+                }
+
+                drawStudentWheel();
+
+                if (t < 1) {
+                    requestAnimationFrame(frame);
+                } else {
+                    isSpinningWheel = false;
+                    lastPickedWheelKidId = chosen.id;
+                    if (noRepeat && !wheelUsedIds.includes(chosen.id)) {
+                        wheelUsedIds.push(chosen.id);
+                    }
+                    document.getElementById('wheel-picked-name').innerText = `🎉 ¡${chosen.name}!`;
+                    document.getElementById('game-message').innerText = `🎡 Ruleta eligió a ${chosen.name}`;
+                    playVictorySFX();
+                    drawStudentWheel();
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        function awardPickedWheelKid(btnEl) {
+            if (!lastPickedWheelKidId) return;
+            awardPoints(lastPickedWheelKidId, currentPointStep, btnEl);
+        }
+
+        function toggleBombGame() {
+            initAudioContext();
+            const btn = document.getElementById('btn-toggle-bomb');
+            if (isBombRunning) {
+                isBombRunning = false;
+                clearInterval(bombInterval);
+                if (btn) btn.innerText = "▶ Continuar";
+                if (currentBombKidId) {
+                    const kid = kids.find(k => k.id === currentBombKidId);
+                    if (kid) {
+                        document.getElementById('bomb-current-kid').innerText = `💥 ¡Turno en ${kid.name}!`;
+                        document.getElementById('bomb-substatus').innerText = "Toca +Pts Turno para darle puntos";
+                        document.getElementById('game-message').innerText = `💣 ¡Pausa en ${kid.name}!`;
+                    }
+                }
+                playTone(220, 'sawtooth', 0.25, 0.35);
+            } else {
+                if (!kids.length) return;
+                isBombRunning = true;
+                if (btn) btn.innerText = "⏸ Parar";
+                document.getElementById('bomb-substatus').innerText = "¡Pasando rápido entre la clase!";
+
+                bombInterval = setInterval(() => {
+                    const kid = kids[bombIndex % kids.length];
+                    bombIndex++;
+                    currentBombKidId = kid.id;
+                    document.getElementById('bomb-current-kid').innerText = `${kid.name}`;
+                    const stageIcon = document.getElementById('bomb-stage-icon');
+                    if (stageIcon) {
+                        stageIcon.innerHTML = renderIconHtml(kid.icon, "text-4xl", "w-12 h-12");
+                    }
+                    playTone(620 + (bombIndex % 4) * 90, 'sine', 0.06, 0.2);
+                }, 420);
+            }
+        }
+
+        function awardCurrentBombKid(btnEl) {
+            if (!currentBombKidId) return;
+            awardPoints(currentBombKidId, currentPointStep, btnEl);
+        }
+
+        function loadCustomIcons() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                customIcons = saved ? JSON.parse(saved) : {};
+            } catch (e) {
+                customIcons = {};
+            }
+        }
+
+        function saveCustomIcons() {
+            const statusEl = document.getElementById('icon-storage-status');
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(customIcons));
+                if (statusEl) {
+                    statusEl.innerText = "✅ Emojis e imágenes guardados automáticamente.";
+                    statusEl.className = "text-xs text-emerald-400 font-bold";
+                }
+            } catch (e) {
+                if (statusEl) {
+                    statusEl.innerText = "⚠️ Usa el botón 💾 de respaldo si subes muchas fotos pesadas.";
+                    statusEl.className = "text-xs text-amber-400 font-bold";
+                }
+            }
+        }
+
+        function compressImageToPngDataUrl(dataUrl, maxSize = 256) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width || maxSize;
+                    let h = img.height || maxSize;
+                    if (w > maxSize || h > maxSize) {
+                        if (w >= h) {
+                            h = Math.round((h * maxSize) / w);
+                            w = maxSize;
+                        } else {
+                            w = Math.round((w * maxSize) / h);
+                            h = maxSize;
+                        }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = function() {
+                    resolve(dataUrl);
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        function saveFullSession(showNotice = false) {
+            try {
+                const payload = {
+                    savedAt: new Date().toISOString(),
+                    hazard: currentHazard,
+                    uiZoom: uiZoom,
+                    avatarZoom: avatarZoom,
+                    kids: kids.map(k => ({
+                        id: k.id,
+                        name: k.name,
+                        fullName: k.fullName,
+                        emoji: k.emoji,
+                        status: k.status,
+                        rank: k.rank,
+                        rescueTime: k.rescueTime,
+                        stars: k.stars,
+                        points: k.points,
+                        icon: k.icon
+                    })),
+                    teams: teams,
+                    timeTotal: timeTotal,
+                    timeRemaining: timeRemaining,
+                    selectedTime: document.getElementById('time-select')?.value || '360',
+                    selectedPrize: document.getElementById('prize-select')?.value || '⭐ Sticker Especial',
+                    pointStep: currentPointStep,
+                    teamCount: document.getElementById('team-count-select')?.value || '2',
+                    activeWindows: activeWindows,
+                    customIcons: customIcons
+                };
+                localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+                const badge = document.getElementById('save-status-indicator');
+                if (badge) {
+                    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    badge.innerText = showNotice ? `💾 Guardado ${nowStr}` : `💾 ${nowStr}`;
+                }
+            } catch (e) {}
+        }
+
+        function loadFullSession() {
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (!data || !Array.isArray(data.kids) || data.kids.length === 0) return false;
+
+                if (typeof data.uiZoom === 'number') uiZoom = data.uiZoom;
+                if (typeof data.avatarZoom === 'number') avatarZoom = data.avatarZoom;
+                applyUiZoom();
+
+                if (data.hazard && hazardPresets[data.hazard]) {
+                    currentHazard = data.hazard;
+                    const hSel = document.getElementById('hazard-select');
+                    if (hSel) hSel.value = currentHazard;
+                }
+                if (data.customIcons && typeof data.customIcons === 'object') {
+                    customIcons = data.customIcons;
+                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customIcons)); } catch (e) {}
+                }
+                if (data.activeWindows && typeof data.activeWindows === 'object') {
+                    activeWindows = { ...activeWindows, ...data.activeWindows };
+                    applyActiveWindows();
+                }
+                if (data.selectedTime && document.getElementById('time-select')) {
+                    document.getElementById('time-select').value = data.selectedTime;
+                }
+                if (data.selectedPrize && document.getElementById('prize-select')) {
+                    document.getElementById('prize-select').value = data.selectedPrize;
+                }
+                if (typeof data.pointStep === 'number') {
+                    currentPointStep = data.pointStep;
+                }
+                if (data.teamCount && document.getElementById('team-count-select')) {
+                    document.getElementById('team-count-select').value = data.teamCount;
+                }
+
+                kids = initialKids.map(ik => {
+                    const savedKid = data.kids.find(sk => sk.id === ik.id);
+                    const baseIcon = getKidIcon(ik.id, ik.emoji);
+                    if (savedKid) {
+                        return {
+                            ...ik,
+                            status: savedKid.status || 'danger',
+                            rank: savedKid.rank ?? null,
+                            rescueTime: savedKid.rescueTime ?? null,
+                            stars: savedKid.stars || 0,
+                            points: savedKid.points || 0,
+                            icon: (savedKid.icon && savedKid.icon.type === 'png' && savedKid.icon.value)
+                                ? savedKid.icon
+                                : baseIcon
+                        };
+                    }
+                    return { ...ik, icon: baseIcon };
+                });
+
+                timeTotal = parseInt(document.getElementById('time-select')?.value || data.timeTotal || 360, 10);
+                timeRemaining = typeof data.timeRemaining === 'number' ? data.timeRemaining : timeTotal;
+
+                if (Array.isArray(data.teams) && data.teams.length > 0) {
+                    teams = data.teams;
+                } else {
+                    generateTeams();
+                }
+
+                applyHazardVisuals();
+                setPointStep(currentPointStep);
+                updatePrizeLabel();
+                updateTimerDisplay();
+                renderAllViews();
+
+                const totalPts = kids.reduce((s, k) => s + (k.points || 0), 0);
+                document.getElementById('game-message').innerText = `💾 Sesión restaurada (${totalPts} pts acumulados).`;
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function onSettingsChanged() {
+            if (!isPlaying) {
+                timeTotal = parseInt(document.getElementById('time-select').value, 10);
+                timeRemaining = timeTotal;
+                updateTimerDisplay();
+            }
+            saveFullSession();
+        }
+
+        function exportSessionBackup() {
+            saveFullSession(true);
+            const raw = localStorage.getItem(SESSION_KEY) || '{}';
+            const blob = new Blob([raw], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const stamp = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `classquest-respaldo-${stamp}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importSessionBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    localStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
+                    loadFullSession();
+                    saveFullSession(true);
+                    document.getElementById('game-message').innerText = "📂 Respaldo cargado correctamente.";
+                } catch (err) {
+                    alert("No se pudo leer el archivo de respaldo.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function wipeAllStorage() {
+            if (!confirm("¿Borrar por completo puntos, rescates, equipos e íconos guardados?")) return;
+            localStorage.removeItem(SESSION_KEY);
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(WINDOWS_KEY);
+            customIcons = {};
+            activeWindows = { hazard: true, points: true, games: true, teams: true, awards: true };
+            focusedWindowKey = null;
+            wheelUsedIds = [];
+            uiZoom = 1;
+            avatarZoom = 1.45;
+            applyUiZoom();
+            applyActiveWindows();
+            resetGame(false);
+        }
+
+        function getKidIcon(kidId, defaultEmoji) {
+            const cfg = customIcons[kidId];
+            if (cfg && cfg.value) {
+                return { type: cfg.type === 'png' ? 'png' : 'emoji', value: cfg.value };
+            }
+            return { type: 'emoji', value: defaultEmoji };
+        }
+
+        function renderIconHtml(iconObj, sizeClass = "text-5xl", imgSizeClass = "w-14 h-14") {
+            if (!iconObj) return `<span class="${sizeClass}">👧🏻</span>`;
+            if (iconObj.type === 'png' && iconObj.value) {
+                return `<img src="${iconObj.value}" alt="Icono" class="${imgSizeClass} object-contain mx-auto pointer-events-none select-none drop-shadow" />`;
+            }
+            return `<span class="${sizeClass} leading-none select-none">${iconObj.value}</span>`;
+        }
+
+        function openIconsModal() {
+            initAudioContext();
+            playChirp();
+            const listEl = document.getElementById('emoji-editor-list');
+            listEl.innerHTML = '';
+
+            initialKids.forEach(kid => {
+                const currentIcon = getKidIcon(kid.id, kid.emoji);
+                const card = document.createElement('div');
+                card.className = "bg-slate-950 border border-slate-800 rounded-2xl p-2.5 flex flex-col gap-2";
+
+                const previewContent = currentIcon.type === 'png'
+                    ? `<img src="${currentIcon.value}" alt="PNG" class="w-12 h-12 object-contain" />`
+                    : `<span class="text-4xl leading-none">${currentIcon.value}</span>`;
+
+                const emojiInputVal = currentIcon.type === 'emoji' ? currentIcon.value : '';
+
+                const presetsHtml = quickPresets.map(p =>
+                    `<button type="button" onclick="setKidEmojiInput(${kid.id}, '${p}')" class="hover:scale-125 transition-transform text-base leading-none p-1 rounded bg-slate-900">${p}</button>`
+                ).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="truncate">
+                            <div class="text-xs font-black text-white truncate" title="${kid.fullName}">${kid.id}. ${kid.name}</div>
+                            <div class="text-[11px] ${currentIcon.type === 'png' ? 'text-cyan-400 font-bold' : 'text-slate-500'}">
+                                ${currentIcon.type === 'png' ? '🖼️ Imagen subida activa' : 'Default: ' + kid.emoji}
+                            </div>
+                        </div>
+                        <div id="preview-box-${kid.id}" class="w-14 h-14 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
+                            ${previewContent}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <input id="emoji-input-${kid.id}" type="text" value="${emojiInputVal}" maxlength="6" placeholder="Emoji"
+                            oninput="updateEmojiValue(${kid.id}, this.value)"
+                            class="w-14 h-9 text-center text-base bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl outline-none font-bold" />
+                        <label class="flex-1 h-9 bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black rounded-xl flex items-center justify-center gap-1 cursor-pointer transition-all px-2 shadow">
+                            <span>📤 Subir Emoji/PNG</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="uploadPngIcon(event, ${kid.id})" />
+                        </label>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1 pt-1 border-t border-slate-900">${presetsHtml}</div>
+                `;
+                listEl.appendChild(card);
+            });
+
+            document.getElementById('icons-modal').classList.remove('hidden');
+        }
+
+        function updateEmojiValue(kidId, val) {
+            const trimmed = val.trim();
+            const baseKid = initialKids.find(k => k.id === kidId);
+            if (trimmed) {
+                customIcons[kidId] = { type: 'emoji', value: trimmed };
+            } else {
+                delete customIcons[kidId];
+            }
+            saveCustomIcons();
+
+            const activeKid = kids.find(k => k.id === kidId);
+            if (activeKid) {
+                activeKid.icon = getKidIcon(kidId, baseKid.emoji);
+            }
+
+            const box = document.getElementById(`preview-box-${kidId}`);
+            if (box) {
+                const iconObj = getKidIcon(kidId, baseKid.emoji);
+                box.innerHTML = iconObj.type === 'png'
+                    ? `<img src="${iconObj.value}" alt="PNG" class="w-12 h-12 object-contain" />`
+                    : `<span class="text-4xl leading-none">${iconObj.value}</span>`;
+            }
+            saveFullSession();
+            renderAllViews();
+        }
+
+        function setKidEmojiInput(kidId, emojiChar) {
+            const input = document.getElementById(`emoji-input-${kidId}`);
+            if (input) input.value = emojiChar;
+            updateEmojiValue(kidId, emojiChar);
+        }
+
+        function uploadPngIcon(event, kidId) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const compressed = await compressImageToPngDataUrl(e.target.result, 256);
+                customIcons[kidId] = { type: 'png', value: compressed };
+                saveCustomIcons();
+
+                const baseKid = initialKids.find(k => k.id === kidId);
+                const activeKid = kids.find(k => k.id === kidId);
+                if (activeKid) {
+                    activeKid.icon = getKidIcon(kidId, baseKid.emoji);
+                }
+
+                saveFullSession();
+                openIconsModal();
+                renderAllViews();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function uploadMultipleIcons(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            for (let i = 0; i < Math.min(files.length, initialKids.length); i++) {
+                const kid = initialKids[i];
+                const file = files[i];
+                const dataUrl = await new Promise((resolve) => {
+                    const r = new FileReader();
+                    r.onload = (ev) => resolve(ev.target.result);
+                    r.readAsDataURL(file);
+                });
+                const compressed = await compressImageToPngDataUrl(dataUrl, 256);
+                customIcons[kid.id] = { type: 'png', value: compressed };
+                const activeKid = kids.find(k => k.id === kid.id);
+                if (activeKid) activeKid.icon = { type: 'png', value: compressed };
+            }
+            saveCustomIcons();
+            saveFullSession();
+            openIconsModal();
+            renderAllViews();
+            event.target.value = '';
+        }
+
+        function restoreDefaultEmojis() {
+            customIcons = {};
+            saveCustomIcons();
+            kids.forEach(k => {
+                const baseKid = initialKids.find(ik => ik.id === k.id);
+                k.icon = { type: 'emoji', value: baseKid.emoji };
+            });
+            saveFullSession();
+            openIconsModal();
+            renderAllViews();
+        }
+
+        function closeIconsModal() {
+            document.getElementById('icons-modal').classList.add('hidden');
+            saveFullSession();
+            renderAllViews();
+        }
+
+        function spawnFloatingDelta(anchorEl, delta) {
+            if (!anchorEl) return;
+            const rect = anchorEl.getBoundingClientRect();
+            const badge = document.createElement('div');
+            badge.className = `floating-score font-black text-3xl sm:text-4xl ${delta > 0 ? 'text-yellow-300' : 'text-red-400'}`;
+            badge.innerText = delta > 0 ? `+${delta} ⭐` : `${delta}`;
+            badge.style.left = `${rect.left + rect.width / 2}px`;
+            badge.style.top = `${rect.top}px`;
+            document.body.appendChild(badge);
+            setTimeout(() => badge.remove(), 920);
+        }
+
+        function awardPoints(kidId, delta, btnEl = null) {
+            initAudioContext();
+            const kid = kids.find(k => k.id === kidId);
+            if (!kid) return;
+
+            kid.points = Math.max(0, (kid.points || 0) + delta);
+            lastHighlightedKidId = kidId;
+            spawnFloatingDelta(btnEl, delta);
+
+            if (delta > 0) {
+                playTone(784, 'sine', 0.11, 0.45);
+                setTimeout(() => playTone(1046.5, 'sine', 0.15, 0.45), 85);
+                document.getElementById('game-message').innerText = `⚡ ¡+${delta} pts para ${kid.name}! Total: ${kid.points} pts`;
+            } else {
+                playTone(280, 'triangle', 0.13, 0.35);
+                document.getElementById('game-message').innerText = `➖ Ajuste ${delta} pt en ${kid.name} (${kid.points} pts)`;
+            }
+            saveFullSession();
+            renderAllViews();
+            setTimeout(() => { lastHighlightedKidId = null; }, 520);
+        }
+
+        function getVisualPointsMeta(points, maxPoints) {
+            const pct = maxPoints > 0 ? Math.min(100, Math.round((points / maxPoints) * 100)) : 0;
+            const starsCount = Math.min(5, Math.floor(points / 3));
+            const starsVisual = starsCount > 0 ? "⭐".repeat(starsCount) : "";
+            if (points >= 15) {
+                return { pct, trackClass: "from-yellow-400 via-amber-400 to-orange-500", badgeClass: "bg-yellow-400 text-slate-950 border-yellow-200", starsVisual };
+            }
+            if (points >= 9) {
+                return { pct, trackClass: "from-emerald-400 to-teal-400", badgeClass: "bg-emerald-500/25 text-emerald-300 border-emerald-400/50", starsVisual };
+            }
+            if (points >= 3) {
+                return { pct, trackClass: "from-cyan-400 to-blue-500", badgeClass: "bg-cyan-500/25 text-cyan-200 border-cyan-400/40", starsVisual };
+            }
+            return { pct, trackClass: "from-amber-500 to-amber-400", badgeClass: "bg-slate-800 text-amber-300 border-slate-700", starsVisual };
+        }
+
+        function renderQuickPoints() {
+            const grid = document.getElementById('quick-points-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            const maxPoints = Math.max(10, ...kids.map(k => k.points || 0));
+            const sortedByPts = [...kids].sort((a, b) => (b.points || 0) - (a.points || 0));
+            const topKid = sortedByPts[0];
+            const leaderPill = document.getElementById('leader-pill');
+            if (leaderPill) {
+                leaderPill.innerText = (topKid && topKid.points > 0)
+                    ? `👑 ${topKid.name} (${topKid.points})`
+                    : "👑 Líder: —";
+            }
+
+            const displayKids = sortPointsDesc ? sortedByPts : kids;
+
+            displayKids.forEach((kid, idx) => {
+                const meta = getVisualPointsMeta(kid.points || 0, maxPoints);
+                const rankPos = sortedByPts.findIndex(x => x.id === kid.id) + 1;
+                const isTop = topKid && topKid.id === kid.id && kid.points > 0;
+                const hopClass = lastHighlightedKidId === kid.id ? 'kid-hop border-amber-400' : 'border-slate-800 hover:border-amber-500/40';
+                const avatarLeftPct = Math.min(78, Math.max(2, meta.pct - 12));
+                const rankBadge = rankPos === 1 && kid.points > 0 ? "🥇" : rankPos === 2 && kid.points > 0 ? "🥈" : rankPos === 3 && kid.points > 0 ? "🥉" : `#${idx + 1}`;
+
+                const lane = document.createElement('div');
+                lane.className = `bg-slate-950/95 border-2 ${isTop ? 'border-yellow-400/80 shadow-[0_0_18px_rgba(250,204,21,0.2)]' : hopClass} rounded-2xl p-2.5 flex items-center justify-between gap-2.5 transition-all`;
+
+                lane.innerHTML = `
+                    <div class="flex items-center gap-2 w-32 sm:w-36 shrink-0 min-w-0">
+                        <span class="text-sm font-black text-amber-400 w-6 text-center shrink-0">${rankBadge}</span>
+                        <div class="min-w-0">
+                            <div class="text-sm font-black text-white truncate" title="${kid.fullName}">${kid.name}</div>
+                            <div class="text-xs leading-none text-amber-300 mt-0.5 truncate">${meta.starsVisual || "✨"}</div>
+                        </div>
+                    </div>
+
+                    <div class="relative flex-1 h-16 bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex items-center px-1.5">
+                        <div class="h-full bg-gradient-to-r ${meta.trackClass} opacity-40 rounded-xl transition-all duration-500" style="width: ${meta.pct}%;"></div>
+                        <div class="absolute top-1/2 -translate-y-1/2 transition-all duration-500 w-14 h-14 rounded-2xl bg-slate-950/95 border-2 border-amber-400/70 flex items-center justify-center shadow-lg" style="left: ${avatarLeftPct}%;">
+                            ${renderIconHtml(kid.icon, "lane-avatar-emoji", "lane-avatar-img")}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-sm font-black px-2.5 py-1.5 rounded-xl border ${meta.badgeClass} min-w-[52px] text-center">${kid.points}</span>
+                        <button onclick="awardPoints(${kid.id}, -1, this)" title="Restar 1 punto" class="w-9 h-10 rounded-xl bg-slate-800 hover:bg-red-900/70 text-slate-300 hover:text-red-200 font-black text-sm border border-slate-700 active:scale-90 transition-all">-</button>
+                        <button onclick="awardPoints(${kid.id}, ${currentPointStep}, this)" class="px-3.5 h-10 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-black text-sm shadow active:scale-90 transition-all">+${currentPointStep}</button>
+                    </div>
+                `;
+                grid.appendChild(lane);
+            });
+        }
+
+        function generateTeams() {
+            const count = parseInt(document.getElementById('team-count-select')?.value || '2', 10);
+            const shuffled = [...kids].sort(() => Math.random() - 0.5);
+
+            teams = Array.from({ length: count }, (_, idx) => {
+                const theme = teamThemes[idx % teamThemes.length];
+                return {
+                    id: idx,
+                    name: theme.name,
+                    badge: theme.badge,
+                    border: theme.border,
+                    bg: theme.bg,
+                    titleColor: theme.titleColor,
+                    bonusPoints: 0,
+                    memberIds: []
+                };
+            });
+
+            shuffled.forEach((kid, i) => {
+                teams[i % count].memberIds.push(kid.id);
+            });
+
+            saveFullSession();
+            renderTeams();
+        }
+
+        function awardTeamBonus(teamId, bonus, btnEl = null) {
+            initAudioContext();
+            const team = teams.find(t => t.id === teamId);
+            if (!team) return;
+            team.bonusPoints += bonus;
+            team.memberIds.forEach(kidId => {
+                const kid = kids.find(k => k.id === kidId);
+                if (kid) kid.points += bonus;
+            });
+            spawnFloatingDelta(btnEl, bonus);
+            playVictorySFX();
+            document.getElementById('game-message').innerText = `🛡️ ¡${team.badge} ${team.name} ganó +${bonus} pts!`;
+            saveFullSession();
+            renderAllViews();
+        }
+
+        function renderTeams() {
+            const board = document.getElementById('teams-board');
+            if (!board) return;
+            if (!teams.length) {
+                generateTeams();
+                return;
+            }
+            board.innerHTML = '';
+
+            const teamTotals = teams.map(t => {
+                const members = t.memberIds.map(id => kids.find(k => k.id === id)).filter(Boolean);
+                return members.reduce((sum, m) => sum + (m.points || 0), 0);
+            });
+            const maxTeamPts = Math.max(15, ...teamTotals);
+
+            teams.forEach((team, idx) => {
+                const members = team.memberIds.map(id => kids.find(k => k.id === id)).filter(Boolean);
+                const totalTeamPoints = teamTotals[idx];
+                const barPct = Math.min(100, Math.round((totalTeamPoints / maxTeamPts) * 100));
+
+                const card = document.createElement('div');
+                card.className = `${team.bg} border-2 ${team.border} rounded-2xl p-3 flex flex-col justify-between gap-2`;
+
+                const chipsHtml = members.map(m => `
+                    <span class="inline-flex items-center gap-1.5 bg-slate-950/85 border border-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold text-white">
+                        <span class="w-6 h-6 inline-flex items-center justify-center">${renderIconHtml(m.icon, "text-base", "w-6 h-6")}</span>
+                        <span class="truncate max-w-[95px]">${m.name}</span>
+                        <span class="text-amber-300 font-black">${m.points}</span>
+                    </span>
+                `).join('');
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-1.5">
+                            <span class="text-sm font-black ${team.titleColor} uppercase">${team.badge} ${team.name}</span>
+                            <span class="text-xs font-black bg-black/60 text-amber-300 px-2.5 py-0.5 rounded-md">${totalTeamPoints} pts</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden mb-2 border border-slate-800">
+                            <div class="h-full bg-gradient-to-r from-cyan-400 to-amber-400 transition-all duration-500" style="width: ${barPct}%;"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+                    </div>
+                    <button onclick="awardTeamBonus(${team.id}, ${currentPointStep}, this)" class="w-full bg-slate-950/90 hover:bg-slate-800 border border-cyan-500/40 text-cyan-300 font-black py-2 rounded-xl text-xs transition-all active:scale-95">
+                        🏅 +${currentPointStep} pts al equipo
+                    </button>
+                `;
+                board.appendChild(card);
+            });
+        }
+
+        function unlockAudioAndStart() {
+            initAudioContext();
+            document.getElementById('audio-modal').classList.add('hidden');
+            playChirp();
+            drawStudentWheel();
+        }
+
+        function initAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            if (!masterGain) {
+                masterGain = audioCtx.createGain();
+                masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+                masterGain.connect(audioCtx.destination);
+            }
+        }
+
+        function playTone(freq, type, duration, volume = 0.4) {
+            initAudioContext();
+            if (audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gainNode);
+            gainNode.connect(masterGain);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playChirp() {
+            playTone(880, 'sine', 0.1, 0.5);
+            setTimeout(() => playTone(1320, 'sine', 0.15, 0.5), 80);
+        }
+
+        function playRescueSFX(rank) {
+            initAudioContext();
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(300, now);
+            osc.frequency.exponentialRampToValueAtTime(1800, now + 0.5);
+            gainNode.gain.setValueAtTime(0.6, now);
+            gainNode.gain.linearRampToValueAtTime(0.001, now + 0.5);
+            osc.connect(gainNode);
+            gainNode.connect(masterGain);
+            osc.start();
+            osc.stop(now + 0.55);
+
+            if (rank <= 3) {
+                setTimeout(() => {
+                    playTone(1046.50, 'sine', 0.15, 0.5);
+                    setTimeout(() => playTone(1318.51, 'sine', 0.25, 0.6), 100);
+                }, 300);
+            }
+        }
+
+        function playEruptionSFX() {
+            initAudioContext();
+            const bufferSize = audioCtx.sampleRate * 3.0;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            filter.frequency.linearRampToValueAtTime(60, audioCtx.currentTime + 2.5);
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2.8);
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterGain);
+            noise.start();
+        }
+
+        function playVictorySFX() {
+            initAudioContext();
+            playTone(523.25, 'sine', 0.2, 0.6);
+            setTimeout(() => playTone(659.25, 'sine', 0.2, 0.6), 150);
+            setTimeout(() => playTone(783.99, 'sine', 0.2, 0.6), 300);
+            setTimeout(() => playTone(1046.50, 'sine', 0.7, 0.7), 450);
+        }
+
+        function toggleMusic() {
+            const btn = document.getElementById('btn-music');
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                clearInterval(musicInterval);
+                btn.innerText = "🎵 OFF";
+                btn.classList.replace('bg-emerald-600', 'bg-slate-800');
+            } else {
+                initAudioContext();
+                isMusicPlaying = true;
+                btn.innerText = "🎵 ON";
+                btn.classList.replace('bg-slate-800', 'bg-emerald-600');
+                const melody = [330, 392, 440, 330, 392, 440, 523, 494, 293, 349, 392, 293, 349, 392, 440, 392];
+                musicInterval = setInterval(() => {
+                    if (isPlaying) {
+                        const note = melody[musicStep % melody.length];
+                        playTone(note / 2, 'sawtooth', 0.15, 0.1);
+                        if (musicStep % 2 === 0) playTone(note, 'sine', 0.09, 0.08);
+                        musicStep++;
+                    }
+                }, 170);
+            }
+        }
+
+        function updatePrizeLabel() {
+            const prize = document.getElementById('prize-select').value;
+            document.getElementById('header-prize-badge').innerText = prize;
+            document.getElementById('award-prize-display').innerText = prize;
+        }
+
+        function formatSeconds(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function getMedalInfo(rank) {
+            if (rank === 1) return { icon: "🥇", title: "1.º ORO", stars: 3, color: "border-yellow-400 bg-yellow-500/20 text-yellow-300" };
+            if (rank === 2) return { icon: "🥈", title: "2.º PLATA", stars: 2, color: "border-slate-300 bg-slate-400/20 text-slate-200" };
+            if (rank === 3) return { icon: "🥉", title: "3.º BRONCE", stars: 1, color: "border-amber-600 bg-amber-700/20 text-amber-300" };
+            return { icon: "🎖️", title: `${rank}.º LUGAR`, stars: 1, color: "border-emerald-500/40 bg-emerald-950/40 text-emerald-300" };
+        }
+
+        function renderAllViews() {
+            renderMiniStarsList();
+            renderSeatingBoard();
+            renderKids();
+            renderQuickPoints();
+            renderTeams();
+            drawStudentWheel();
+        }
+
+        function renderKids() {
+            const dangerZone = document.getElementById('danger-zone');
+            const safeZone = document.getElementById('safe-zone');
+
+            dangerZone.innerHTML = '';
+            const emptyMessage = document.getElementById('empty-safe-message');
+            const badges = safeZone.querySelectorAll('.safe-row');
+            badges.forEach(b => b.remove());
+
+            const maxPoints = Math.max(10, ...kids.map(k => k.points || 0));
+            const dangerKids = kids.filter(k => k.status === 'danger');
+            const safeKids = kids.filter(k => k.status === 'safe').sort((a, b) => a.rank - b.rank);
+
+            dangerKids.forEach(kid => {
+                const meta = getVisualPointsMeta(kid.points || 0, maxPoints);
+                const card = document.createElement('button');
+                card.id = `kid-card-${kid.id}`;
+                card.className = "group flex flex-col items-center justify-between bg-slate-900 border-2 border-slate-700 hover:border-emerald-400 hover:bg-emerald-950/25 p-3 rounded-2xl transition-all duration-200 active:scale-95 text-center cursor-pointer relative shadow-md min-h-[154px]";
+
+                if (isPlaying) {
+                    card.onclick = () => rescueKid(kid.id);
+                    card.classList.add('opacity-100');
+                } else {
+                    card.classList.add('opacity-65', 'pointer-events-none');
+                }
+
+                card.innerHTML = `
+                    <div class="w-full flex items-center justify-between text-xs font-black">
+                        <span class="text-slate-500">#${kid.id}</span>
+                        <span class="px-2 py-0.5 rounded-md border ${meta.badgeClass}">${kid.points} pts</span>
+                    </div>
+                    <div class="my-1.5 min-h-[5.4rem] flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+                        ${renderIconHtml(kid.icon, "kid-avatar-emoji", "kid-avatar-img")}
+                    </div>
+                    <span class="text-sm font-black tracking-wide text-white group-hover:text-emerald-400 block truncate w-full" title="${kid.fullName}">${kid.name}</span>
+                    <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1.5 border border-slate-800">
+                        <div class="h-full bg-gradient-to-r ${meta.trackClass} transition-all duration-500" style="width: ${meta.pct}%;"></div>
+                    </div>
+                `;
+                dangerZone.appendChild(card);
+            });
+
+            safeKids.forEach(kid => {
+                const medal = getMedalInfo(kid.rank);
+                const row = document.createElement('div');
+                row.className = `safe-row flex items-center justify-between border ${medal.color} px-3 py-2 rounded-xl shadow-sm transition-all`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate">
+                        <span class="text-xl shrink-0">${medal.icon}</span>
+                        <div class="shrink-0 flex items-center justify-center w-10 h-10">
+                            ${renderIconHtml(kid.icon, "text-3xl", "w-10 h-10")}
+                        </div>
+                        <div class="truncate">
+                            <div class="text-sm font-black text-white truncate">${kid.name}</div>
+                            <div class="text-xs font-bold opacity-85">${kid.points} pts · ${kid.rescueTime}</div>
+                        </div>
+                    </div>
+                    <span class="bg-black/40 px-2 py-0.5 rounded text-xs font-black text-amber-300 shrink-0">
+                        ${"⭐".repeat(kid.stars)}
+                    </span>
+                `;
+                safeZone.appendChild(row);
+            });
+
+            if (safeKids.length > 0) {
+                if (emptyMessage) emptyMessage.style.display = 'none';
+            } else {
+                if (emptyMessage) emptyMessage.style.display = 'block';
+            }
+
+            document.getElementById('saved-counter').innerText = `${safeKids.length}/${kids.length}`;
+
+            if (safeKids.length === kids.length && isPlaying) {
+                winGame();
+            }
+        }
+
+        function rescueKid(id) {
+            if (!isPlaying) return;
+
+            const kid = kids.find(k => k.id === id);
+            const sourceCard = document.getElementById(`kid-card-${id}`);
+            const destinationPanel = document.getElementById('win-awards') || document.body;
+
+            if (kid && kid.status === 'danger' && sourceCard) {
+                const currentSavedCount = kids.filter(k => k.status === 'safe').length;
+                const assignedRank = currentSavedCount + 1;
+                const medal = getMedalInfo(assignedRank);
+
+                playRescueSFX(assignedRank);
+
+                const sourceRect = sourceCard.getBoundingClientRect();
+                const destRect = destinationPanel.getBoundingClientRect();
+
+                const flyingDiv = document.createElement('div');
+                flyingDiv.className = 'flying-kid gap-1';
+                flyingDiv.innerHTML = `<span class="text-5xl">${medal.icon}</span>${renderIconHtml(kid.icon, "text-7xl", "w-20 h-20")}`;
+                flyingDiv.style.left = `${sourceRect.left + sourceRect.width / 2 - 36}px`;
+                flyingDiv.style.top = `${sourceRect.top + sourceRect.height / 2 - 36}px`;
+                document.body.appendChild(flyingDiv);
+
+                const diffX = (destRect.left + destRect.width / 2) - (sourceRect.left + sourceRect.width / 2);
+                const diffY = (destRect.top + destRect.height / 2) - (sourceRect.top + sourceRect.height / 2);
+
+                flyingDiv.getBoundingClientRect();
+                flyingDiv.style.transform = `translate(${diffX}px, ${diffY}px) scale(1.6)`;
+                flyingDiv.style.opacity = '0';
+
+                kid.status = 'safe';
+                kid.rank = assignedRank;
+                kid.rescueTime = formatSeconds(timeRemaining);
+                kid.stars = medal.stars;
+                kid.points += (assignedRank === 1 ? 5 : assignedRank === 2 ? 3 : 2);
+
+                setTimeout(() => {
+                    flyingDiv.remove();
+                    document.getElementById('game-message').innerText = `${medal.icon} ¡${kid.name} (${medal.title}) +${kid.stars} ⭐!`;
+                    saveFullSession();
+                    renderAllViews();
+                }, 620);
+            }
+        }
+
+        function openAwardsModal() {
+            initAudioContext();
+            updatePrizeLabel();
+
+            const safeKids = kids.filter(k => k.status === 'safe').sort((a, b) => a.rank - b.rank);
+            const rankedByPoints = [...kids].sort((a, b) => (b.points || 0) - (a.points || 0));
+
+            const podiumContainer = document.getElementById('podium-container');
+            const fullListContainer = document.getElementById('awards-full-list');
+            podiumContainer.innerHTML = '';
+            fullListContainer.innerHTML = '';
+
+            const podiumKids = safeKids.length >= 3 ? safeKids : rankedByPoints;
+
+            document.getElementById('awards-subtitle').innerText = safeKids.length > 0
+                ? `¡${safeKids.length} rescatados! Podio y puntuación total de la clase`
+                : "Podio líder por puntos acumulados en clase";
+
+            const podiumOrder = [
+                { rank: 2, height: "min-h-[195px]", bg: "from-slate-700 to-slate-800 border-slate-300", crown: "🥈" },
+                { rank: 1, height: "min-h-[235px]", bg: "from-amber-600/80 to-yellow-700/80 border-yellow-300 shadow-[0_0_25px_rgba(250,204,21,0.4)]", crown: "👑🥇" },
+                { rank: 3, height: "min-h-[175px]", bg: "from-amber-900/80 to-orange-950/80 border-amber-600", crown: "🥉" }
+            ];
+
+            podiumOrder.forEach((slot, idx) => {
+                const winner = podiumKids[slot.rank - 1];
+                const card = document.createElement('div');
+                card.style.animationDelay = `${idx * 0.12}s`;
+
+                if (winner) {
+                    card.className = `podium-card bg-gradient-to-b ${slot.bg} border-4 rounded-2xl p-3 flex flex-col items-center justify-between text-center ${slot.height}`;
+                    card.innerHTML = `
+                        <div class="text-4xl">${slot.crown}</div>
+                        <div class="my-1 h-24 flex items-center justify-center">
+                            ${renderIconHtml(winner.icon, "text-7xl", "w-24 h-24")}
+                        </div>
+                        <div>
+                            <div class="text-xl font-black text-white uppercase">${winner.name}</div>
+                            <div class="text-sm font-bold text-amber-200">${winner.points} pts ${winner.rescueTime ? '· ' + winner.rescueTime : ''}</div>
+                        </div>
+                    `;
+                }
+                podiumContainer.appendChild(card);
+            });
+
+            rankedByPoints.forEach((kid, idx) => {
+                const item = document.createElement('div');
+                item.className = "bg-slate-900 border border-slate-700 px-3 py-2 rounded-xl flex items-center justify-between text-sm";
+                item.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate">
+                        <span class="font-black text-amber-400">#${idx + 1}</span>
+                        <span class="flex items-center justify-center w-10 h-10 shrink-0">${renderIconHtml(kid.icon, "text-3xl", "w-10 h-10")}</span>
+                        <span class="font-bold text-white truncate">${kid.name}</span>
+                    </div>
+                    <div class="shrink-0 font-black text-yellow-400">
+                        ${kid.points} pts ${kid.stars ? '· ' + "⭐".repeat(kid.stars) : ''}
+                    </div>
+                `;
+                fullListContainer.appendChild(item);
+            });
+
+            document.getElementById('awards-modal').classList.remove('hidden');
+            playVictorySFX();
+        }
+
+        function closeAwardsModal() {
+            document.getElementById('awards-modal').classList.add('hidden');
+        }
+
+        function startGame() {
+            if (isPlaying) return;
+            initAudioContext();
+            const h = getHazardInfo();
+            applyHazardVisuals();
+
+            isPlaying = true;
+            document.getElementById('btn-start').disabled = true;
+            document.getElementById('btn-start').classList.add('opacity-50');
+            document.getElementById('time-select').disabled = true;
+
+            timeTotal = parseInt(document.getElementById('time-select').value, 10);
+            timeRemaining = timeTotal;
+
+            document.getElementById('game-message').innerText = h.activeMsg;
+
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.innerText = "Activo 🟠";
+            statusBadge.className = "text-xs font-black text-amber-500 animate-pulse uppercase";
+
+            renderAllViews();
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                const elapsedPercent = ((timeTotal - timeRemaining) / timeTotal) * 100;
+                document.getElementById('hazard-level-bar').style.height = `${elapsedPercent}%`;
+
+                const hazardArt = document.getElementById('hazard-art-container');
+                const badge = document.getElementById('status-badge');
+
+                if (timeRemaining <= 60 && timeRemaining > 15) {
+                    hazardArt.className = "relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-orange-400 flex items-center justify-center text-6xl sm:text-7xl shake-medium shrink-0 select-none";
+                    badge.innerText = "Alerta 🔴";
+                    badge.className = "text-xs font-black text-red-500 animate-pulse uppercase";
+                    if (timeRemaining % 2 === 0) playTone(150, 'triangle', 0.1, 0.2);
+                } else if (timeRemaining <= 15) {
+                    hazardArt.className = "relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-red-500 flex items-center justify-center text-6xl sm:text-7xl shake-hard shrink-0 select-none";
+                    badge.innerText = "¡Crítico! 💀";
+                    badge.className = "text-xs font-black text-red-500 animate-pulse uppercase";
+                    playTone(200, 'sawtooth', 0.12, 0.25);
+                }
+
+                if (timeRemaining % 5 === 0) saveFullSession();
+                if (timeRemaining <= 0) loseGame();
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('giant-timer').innerText = formatSeconds(timeRemaining);
+        }
+
+        function winGame() {
+            clearInterval(timerInterval);
+            isPlaying = false;
+
+            document.getElementById('hazard-art-container').className = "relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-emerald-400 flex items-center justify-center text-6xl sm:text-7xl shrink-0 select-none";
+            document.getElementById('hazard-level-bar').style.height = "0%";
+            document.getElementById('game-message').innerText = "🎉 ¡TODOS A SALVO! ABRIENDO PODIO...";
+
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.innerText = "Salvos 🟢";
+            statusBadge.className = "text-xs font-black text-emerald-400 uppercase";
+
+            setTimeout(() => {
+                openAwardsModal();
+            }, 950);
+        }
+
+        function loseGame() {
+            clearInterval(timerInterval);
+            isPlaying = false;
+            const h = getHazardInfo();
+
+            document.getElementById('hazard-art-container').className = "relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-red-500 flex items-center justify-center text-6xl sm:text-7xl shake-hard shrink-0 select-none";
+            document.getElementById('game-message').innerText = h.loseMsg;
+
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.innerText = "Límite 🚨";
+            statusBadge.className = "text-xs font-black text-red-500 uppercase";
+
+            kids.forEach(k => { if (k.status === 'danger') k.icon = { type: 'emoji', value: h.loseArt }; });
+            renderAllViews();
+            playEruptionSFX();
+
+            setTimeout(() => {
+                openAwardsModal();
+            }, 2200);
+        }
+
+        function resetGame(keepPoints = true) {
+            clearInterval(timerInterval);
+            isPlaying = false;
+            timeRemaining = parseInt(document.getElementById('time-select').value, 10);
+
+            document.getElementById('btn-start').disabled = false;
+            document.getElementById('btn-start').classList.remove('opacity-50');
+            document.getElementById('time-select').disabled = false;
+
+            applyHazardVisuals();
+            document.getElementById('hazard-art-container').className = "relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-slate-700 flex items-center justify-center text-6xl sm:text-7xl shake-light shrink-0 select-none";
+            document.getElementById('hazard-level-bar').style.height = "0%";
+            document.getElementById('game-message').innerText = keepPoints
+                ? "🔄 Nueva ronda lista (puntos e íconos conservados)."
+                : "¡Elige amenaza, tiempo, premio y pulsa INICIAR!";
+
+            const statusBadge = document.getElementById('status-badge');
+            statusBadge.innerText = "Estable 🟢";
+            statusBadge.className = "text-xs font-black text-emerald-400 uppercase";
+
+            closeAwardsModal();
+            updatePrizeLabel();
+            updateTimerDisplay();
+
+            const prevPointsMap = new Map(kids.map(k => [k.id, k.points || 0]));
+            kids = initialKids.map(ik => ({
+                ...ik,
+                points: keepPoints ? (prevPointsMap.get(ik.id) || 0) : 0,
+                icon: getKidIcon(ik.id, ik.emoji)
+            }));
+            generateTeams();
+            renderAllViews();
+            saveFullSession(true);
+        }
+
+        window.onload = function() {
+            loadCustomIcons();
+            loadSeatingLayout();
+            loadActiveWindows();
+            const restored = loadFullSession();
+            if (!restored) {
+                applyUiZoom();
+                setPointStep(3);
+                resetGame(false);
+            }
+            drawStudentWheel();
+            setupMiniStarsDrag();
+        };
+    </script>
+
+    <!-- MINI VENTANA FLOTANTE: SOLO NOMBRES PARA DAR ESTRELLAS -->
+    <aside id="mini-stars-window" class="hidden mini-stars-float bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-3 flex flex-col gap-2">
+        <div id="mini-stars-drag-handle" class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 cursor-move select-none">
+            <span class="text-xs font-black text-amber-300 uppercase tracking-wider flex items-center gap-1">
+                ⭐ Mini Nombres
+            </span>
+            <div class="flex items-center gap-1">
+                <button type="button" onclick="openPopoutStarsWindow()" title="Sacar en ventana aparte del navegador" class="bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 font-black px-2 py-0.5 rounded-lg text-[11px]">
+                    ↗ Aparte
+                </button>
+                <button type="button" onclick="toggleMiniStarsWindow(false)" title="Cerrar mini ventana" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-black px-2 py-0.5 rounded-lg text-[11px]">
+                    ✕
+                </button>
+            </div>
+        </div>
+        <div id="mini-stars-list" class="flex flex-col gap-1.5 overflow-y-auto pr-0.5"></div>
+    </aside>
+
+    <script>
+        let miniStarsOpen = false;
+
+        function toggleMiniStarsWindow(forceState = null) {
+            miniStarsOpen = typeof forceState === 'boolean' ? forceState : !miniStarsOpen;
+            const win = document.getElementById('mini-stars-window');
+            if (win) {
+                win.classList.toggle('hidden', !miniStarsOpen);
+            }
+            if (miniStarsOpen) {
+                renderMiniStarsList();
+            }
+        }
+
+        function renderMiniStarsList() {
+            const list = document.getElementById('mini-stars-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            kids.forEach(kid => {
+                const starsCount = Math.floor((kid.points || 0) / 3);
+                const starIcons = starsCount > 0 ? "⭐".repeat(Math.min(5, starsCount)) : "☆";
+                const row = document.createElement('div');
+                row.className = "bg-slate-900/95 border border-slate-800 hover:border-amber-400/50 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 transition-all";
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-black text-white truncate" title="${kid.fullName}">${kid.name}</div>
+                        <div class="text-[11px] text-amber-300 font-bold truncate">${starIcons} <span class="text-slate-400">(${kid.points} pts)</span></div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="awardPoints(${kid.id}, -1, this)" title="Quitar 1 punto" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-red-900/70 text-slate-300 font-black text-xs border border-slate-700">-</button>
+                        <button type="button" onclick="awardPoints(${kid.id}, 1, this)" title="Dar 1 estrella/punto" class="px-2.5 h-7 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow active:scale-90">+⭐</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function openPopoutStarsWindow() {
+            const w = window.open('', 'ClassQuestMiniStars', 'width=340,height=520,resizable=yes,scrollbars=yes');
+            if (!w) {
+                alert("Permite las ventanas emergentes en tu navegador para sacar la ventanita aparte.");
+                return;
+            }
+            const doc = w.document;
+            doc.open();
+            doc.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Mini Nombres · ClassQuest</title>
+                <style>
+                    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #090712; color: #fff; padding: 10px; }
+                    h3 { margin: 0 0 8px; font-size: 13px; color: #fbbf24; text-transform: uppercase; letter-spacing: .05em; }
+                    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 9px; margin-bottom: 6px; }
+                    .name { font-weight: 800; font-size: 14px; }
+                    .pts { font-size: 11px; color: #fcd34d; }
+                    button { background: #f59e0b; color: #090712; border: none; border-radius: 8px; padding: 6px 10px; font-weight: 900; cursor: pointer; font-size: 12px; }
+                    button:hover { background: #fbbf24; }
+                </style></head><body>
+                <h3>⭐ Dar Estrellas Rápido</h3>
+                <div id="pop-list"></div>
+                <script>
+                    const SESSION_KEY = 'classquest_full_session_v1';
+                    function renderPop() {
+                        const raw = localStorage.getItem(SESSION_KEY);
+                        if (!raw) return;
+                        const data = JSON.parse(raw);
+                        const box = document.getElementById('pop-list');
+                        box.innerHTML = '';
+                        (data.kids || []).forEach(k => {
+                            const div = document.createElement('div');
+                            div.className = 'row';
+                            div.innerHTML = '<div><div class="name">' + k.name + '</div><div class="pts">⭐ ' + (k.points || 0) + ' pts</div></div><button onclick="addStar(' + k.id + ')">+⭐</button>';
+                            box.appendChild(div);
+                        });
+                    }
+                    function addStar(id) {
+                        const raw = localStorage.getItem(SESSION_KEY);
+                        if (!raw) return;
+                        const data = JSON.parse(raw);
+                        const target = (data.kids || []).find(x => x.id === id);
+                        if (target) {
+                            target.points = (target.points || 0) + 1;
+                            data.savedAt = new Date().toISOString();
+                            localStorage.setItem(SESSION_KEY, JSON.stringify(data));
+                            renderPop();
+                        }
+                    }
+                    window.addEventListener('storage', renderPop);
+                    renderPop();
+                <\/script></body></html>`);
+            doc.close();
+        }
+
+        function setupMiniStarsDrag() {
+            const handle = document.getElementById('mini-stars-drag-handle');
+            const win = document.getElementById('mini-stars-window');
+            if (!handle || !win) return;
+            let dragging = false, offsetX = 0, offsetY = 0;
+            handle.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                dragging = true;
+                const rect = win.getBoundingClientRect();
+                win.style.left = rect.left + 'px';
+                win.style.top = rect.top + 'px';
+                win.style.right = 'auto';
+                win.style.bottom = 'auto';
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                const x = Math.max(8, Math.min(window.innerWidth - win.offsetWidth - 8, e.clientX - offsetX));
+                const y = Math.max(8, Math.min(window.innerHeight - win.offsetHeight - 8, e.clientY - offsetY));
+                win.style.left = x + 'px';
+                win.style.top = y + 'px';
+            });
+            document.addEventListener('mouseup', () => { dragging = false; });
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === SESSION_KEY) {
+                loadFullSession();
+            }
+        });
+
+        const SEATING_KEY = 'classquest_seating_layout_v1';
+        let seatsLayout = [];
+        let draggedKidId = null;
+
+        function initDefaultSeats() {
+            seatsLayout = [
+                { seatId: 1, label: "Mesa 1 · Frente Izq.", kidIds: [1, 2] },
+                { seatId: 2, label: "Mesa 2 · Frente Der.", kidIds: [3, 4] },
+                { seatId: 3, label: "Mesa 3 · Centro Izq.", kidIds: [5, 6] },
+                { seatId: 4, label: "Mesa 4 · Centro Der.", kidIds: [7, 8] },
+                { seatId: 5, label: "Mesa 5 · Atrás", kidIds: [9, 10] }
+            ];
+            saveSeatingLayout();
+        }
+
+        function saveSeatingLayout() {
+            try {
+                localStorage.setItem(SEATING_KEY, JSON.stringify(seatsLayout));
+            } catch (e) {}
+            saveFullSession();
+        }
+
+        function loadSeatingLayout() {
+            try {
+                const raw = localStorage.getItem(SEATING_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        seatsLayout = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            initDefaultSeats();
+        }
+
+        function ensureAllKidsInSeats() {
+            if (!Array.isArray(seatsLayout) || seatsLayout.length === 0) {
+                initDefaultSeats();
+            }
+            const assigned = new Set();
+            seatsLayout.forEach(seat => {
+                seat.kidIds = (seat.kidIds || []).filter(id => kids.some(k => k.id === id) && !assigned.has(id) && assigned.add(id));
+            });
+            const missing = kids.filter(k => !assigned.has(k.id));
+            missing.forEach((kid, idx) => {
+                const targetSeat = seatsLayout[idx % seatsLayout.length];
+                if (targetSeat) targetSeat.kidIds.push(kid.id);
+            });
+        }
+
+        function autoAssignSeats() {
+            const count = seatsLayout.length || 5;
+            seatsLayout = Array.from({ length: count }, (_, idx) => ({
+                seatId: idx + 1,
+                label: `Mesa ${idx + 1}`,
+                kidIds: []
+            }));
+            kids.forEach((kid, idx) => {
+                seatsLayout[idx % count].kidIds.push(kid.id);
+            });
+            saveSeatingLayout();
+            renderSeatingBoard();
+        }
+
+        function addClassroomSeat() {
+            const nextNum = seatsLayout.length + 1;
+            seatsLayout.push({
+                seatId: Date.now(),
+                label: `Mesa ${nextNum}`,
+                kidIds: []
+            });
+            saveSeatingLayout();
+            renderSeatingBoard();
+        }
+
+        function removeClassroomSeat() {
+            if (seatsLayout.length <= 1) return;
+            const removed = seatsLayout.pop();
+            if (removed && Array.isArray(removed.kidIds)) {
+                removed.kidIds.forEach((kidId, idx) => {
+                    const dest = seatsLayout[idx % seatsLayout.length];
+                    if (dest && !dest.kidIds.includes(kidId)) {
+                        dest.kidIds.push(kidId);
+                    }
+                });
+            }
+            saveSeatingLayout();
+            renderSeatingBoard();
+        }
+
+        function renameSeat(seatId, newName) {
+            const seat = seatsLayout.find(s => s.seatId === seatId);
+            if (seat) {
+                seat.label = newName.trim() || "Mesa";
+                saveSeatingLayout();
+            }
+        }
+
+        function moveKidToSeat(kidId, targetSeatId) {
+            const kId = Number(kidId);
+            const tId = Number(targetSeatId);
+            if (!kId || !tId) return;
+
+            seatsLayout.forEach(seat => {
+                seat.kidIds = (seat.kidIds || []).filter(id => id !== kId);
+            });
+            const destSeat = seatsLayout.find(s => s.seatId === tId);
+            if (destSeat && !destSeat.kidIds.includes(kId)) {
+                destSeat.kidIds.push(kId);
+            }
+            saveSeatingLayout();
+            renderSeatingBoard();
+        }
+
+        function renderSeatingBoard() {
+            const grid = document.getElementById('seating-grid');
+            if (!grid) return;
+            ensureAllKidsInSeats();
+            grid.innerHTML = '';
+
+            seatsLayout.forEach(seat => {
+                const members = (seat.kidIds || []).map(id => kids.find(k => k.id === id)).filter(Boolean);
+                const seatPointsSum = members.reduce((acc, m) => acc + (m.points || 0), 0);
+
+                const slot = document.createElement('div');
+                slot.className = "seat-slot bg-slate-950/90 border-2 border-dashed border-teal-500/40 rounded-2xl p-2.5 flex flex-col justify-between gap-2";
+                slot.dataset.seatId = seat.seatId;
+
+                slot.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    slot.classList.add('drag-over');
+                });
+                slot.addEventListener('dragleave', () => {
+                    slot.classList.remove('drag-over');
+                });
+                slot.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    slot.classList.remove('drag-over');
+                    const idFromTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+                    const finalId = idFromTransfer || draggedKidId;
+                    if (finalId) {
+                        moveKidToSeat(finalId, seat.seatId);
+                    }
+                    draggedKidId = null;
+                });
+
+                const membersHtml = members.length > 0
+                    ? members.map(m => `
+                        <div draggable="true" data-kid-id="${m.id}"
+                            class="draggable-kid-chip bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/70 rounded-xl px-2 py-1.5 flex items-center justify-between gap-1.5 shadow-sm">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="w-7 h-7 inline-flex items-center justify-center shrink-0">${renderIconHtml(m.icon, "text-xl", "w-7 h-7")}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-black text-white truncate" title="${m.fullName}">${m.name}</div>
+                                    <div class="text-[11px] font-black text-amber-300">${m.points || 0} pts</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="awardPoints(${m.id}, ${currentPointStep}, this)" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shrink-0 active:scale-90">+${currentPointStep}</button>
+                        </div>
+                    `).join('')
+                    : `<div class="text-center text-[11px] text-slate-500 font-bold py-3">Suelta un alumno aquí</div>`;
+
+                slot.innerHTML = `
+                    <div class="flex items-center justify-between gap-1.5 border-b border-slate-800/80 pb-1.5">
+                        <input type="text" value="${seat.label}" onchange="renameSeat(${seat.seatId}, this.value)"
+                            class="bg-transparent text-xs font-black text-teal-300 uppercase tracking-wide w-full outline-none focus:bg-slate-900 px-1 rounded" title="Editar nombre del puesto" />
+                        <span class="text-[11px] font-black bg-teal-950 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-md shrink-0">${seatPointsSum} pts</span>
+                    </div>
+                    <div class="flex flex-col gap-1.5">${membersHtml}</div>
+                `;
+
+                slot.querySelectorAll('.draggable-kid-chip').forEach(chip => {
+                    chip.addEventListener('dragstart', (e) => {
+                        draggedKidId = chip.dataset.kidId;
+                        if (e.dataTransfer) {
+                            e.dataTransfer.setData('text/plain', chip.dataset.kidId);
+                            e.dataTransfer.effectAllowed = 'move';
+                        }
+                    });
+                });
+
+                grid.appendChild(slot);
+            });
+        }
+    </script>
+
+</body>
+</html>

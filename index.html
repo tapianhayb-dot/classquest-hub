@@ -84,10 +84,20 @@
                 </div>
                 <div>
                     <label for="clave-profe" class="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">Contraseña</label>
-                 <div class="relative flex items-center">
-    <input id="clave-profe" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full bg-slate-950 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-400 rounded-xl pl-3.5 pr-11 py-2.5 text-sm outline-none" />
-    <button id="btn-toggle-clave" type="button" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña" class="absolute right-2.5 text-slate-400 hover:text-amber-300 text-base px-1.5 py-1 rounded-lg transition-colors select-none">👁️</button>
-</div>
+                    <div class="relative flex items-center">
+                        <input id="clave-profe" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full bg-slate-950 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-400 rounded-xl pl-3.5 pr-11 py-2.5 text-sm outline-none" />
+                        <button id="btn-toggle-clave" type="button" aria-label="Mostrar u ocultar contraseña" title="Mostrar u ocultar contraseña" class="absolute right-2.5 text-slate-400 hover:text-amber-300 text-base px-1.5 py-1 rounded-lg transition-colors select-none">👁️</button>
+                    </div>
+                </div>
+                <button id="btn-login" type="button" class="w-full bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg transition-all active:scale-95 mt-1">
+                    Iniciar sesión
+                </button>
+                <button id="btn-registrar" type="button" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-black py-2.5 rounded-xl text-sm transition-all active:scale-95">
+                    Crear cuenta nueva
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- CONTENIDO PRINCIPAL DEL AULA -->
     <div id="app-content" class="hidden min-h-screen flex flex-col justify-between gap-3">
@@ -1156,7 +1166,7 @@
         import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const app = initializeApp({
-            apiKey: "AIzaSyAIQyJn3LMbepPJJFfDHqQo3qnamSwtjdU",
+            apiKey: "AIzaSyAIQyJn3LMbepPJJFDhQqO3qnamSwtjdU",
             authDomain: "classquest-hub.firebaseapp.com",
             projectId: "classquest-hub",
             storageBucket: "classquest-hub.firebasestorage.app",
@@ -1188,7 +1198,16 @@
             const st = document.getElementById("estado-sesion"), form = document.getElementById("form-auth");
             const gate = document.getElementById("auth-gate"), appBox = document.getElementById("app-content");
             const bReg = document.getElementById("btn-registrar"), bLog = document.getElementById("btn-login"), bOut = document.getElementById("btn-logout");
+            const bEye = document.getElementById("btn-toggle-clave");
             if (!bReg || !bLog || !bOut) return;
+
+            if (bEye && pIn) {
+                bEye.addEventListener("click", () => {
+                    const mostrar = pIn.type === "password";
+                    pIn.type = mostrar ? "text" : "password";
+                    bEye.textContent = mostrar ? "🙈" : "👁️";
+                });
+            }
 
             bReg.addEventListener("click", async () => { try { await window.registrarProfesor(cIn.value.trim(), pIn.value); } catch (e) { alert("Error al crear cuenta: " + e.message); } });
             bLog.addEventListener("click", async () => { try { await window.iniciarSesionProfesor(cIn.value.trim(), pIn.value); } catch (e) { alert("Error al iniciar sesión: " + e.message); } });

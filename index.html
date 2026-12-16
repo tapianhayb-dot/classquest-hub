@@ -66,344 +66,363 @@
         .draggable-kid-chip:active { cursor: grabbing; }
     </style>
 </head>
-<body class="min-h-screen text-white flex flex-col justify-between p-2 sm:p-3 gap-3">
+<body class="min-h-screen text-white p-2 sm:p-4">
 
-    <div id="audio-modal" class="fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-4 text-center">
-        <div class="bg-slate-900 border-4 border-amber-500 rounded-[2rem] p-6 sm:p-8 max-w-md shadow-2xl">
-            <span class="text-7xl mb-3 block">🔊⚡</span>
-            <h2 class="text-3xl sm:text-4xl font-black text-amber-400 mb-2">CLASSQUEST HUB</h2>
-            <p class="text-slate-300 text-base mb-5">Activa el sonido para la clase. Emojis e íconos gigantes para primaria y zoom independiente.</p>
-            <button onclick="unlockAudioAndStart()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xl px-6 py-4 rounded-2xl w-full transition-all shadow-lg active:scale-95">
-                🔌 CONECTAR AUDIO Y ENTRAR
-            </button>
+    <!-- PANTALLA DE ACCESO PREVIA -->
+    <div id="auth-gate" class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900/95 border-2 border-indigo-500/45 rounded-3xl p-6 sm:p-7 shadow-[0_20px_60px_rgba(0,0,0,0.75)] flex flex-col gap-4">
+            <div class="text-center">
+                <div class="text-4xl mb-2">🔐</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-amber-400 tracking-wide">Acceso a ClassQuest Hub</h2>
+                <p id="estado-sesion" class="text-xs sm:text-sm font-bold text-slate-300 mt-1">Verificando sesión en este dispositivo...</p>
+            </div>
+
+            <div id="form-auth" class="flex flex-col gap-3">
+                <div>
+                    <label for="correo-profe" class="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">Correo electrónico</label>
+                    <input id="correo-profe" type="email" autocomplete="email" placeholder="profesor@correo.com" class="w-full bg-slate-950 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+                </div>
+                <div>
+                    <label for="clave-profe" class="block text-xs font-black uppercase tracking-wider text-slate-300 mb-1">Contraseña</label>
+                    <input id="clave-profe" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" class="w-full bg-slate-950 text-white placeholder-slate-500 border border-slate-700 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+                </div>
+                <button id="btn-login" type="button" class="w-full bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-black py-3 rounded-xl text-sm shadow-lg transition-all active:scale-95 mt-1">
+                    Iniciar sesión
+                </button>
+                <button id="btn-registrar" type="button" class="w-full bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-black py-2.5 rounded-xl text-sm transition-all active:scale-95">
+                    Crear cuenta nueva
+                </button>
+            </div>
         </div>
     </div>
 
-    <div id="icons-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto backdrop-blur-md">
-        <div class="bg-slate-900 border-4 border-cyan-400 rounded-[2rem] p-4 sm:p-6 max-w-4xl w-full shadow-[0_0_50px_rgba(34,211,238,0.3)] my-auto">
-            <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3 mb-4">
-                <div>
-                    <h2 class="text-xl sm:text-2xl font-black text-cyan-400 uppercase tracking-wide flex items-center gap-2">
-                        🎨 SUBIR EMOJIS O ÍCONOS POR ALUMNO
-                    </h2>
-                    <p class="text-slate-400 text-xs">Sube PNG, JPG, WEBP o SVG (o pega un emoji) y queda guardado automáticamente.</p>
+    <!-- CONTENIDO PRINCIPAL DEL AULA -->
+    <div id="app-content" class="hidden min-h-screen flex flex-col justify-between gap-3">
+
+        <div id="audio-modal" class="fixed inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-4 text-center">
+            <div class="bg-slate-900 border-4 border-amber-500 rounded-[2rem] p-6 sm:p-8 max-w-md shadow-2xl">
+                <span class="text-7xl mb-3 block">🔊⚡</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-amber-400 mb-2">CLASSQUEST HUB</h2>
+                <p class="text-slate-300 text-base mb-5">Activa el sonido para la clase. Emojis e íconos gigantes para primaria y zoom independiente.</p>
+                <button onclick="unlockAudioAndStart()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xl px-6 py-4 rounded-2xl w-full transition-all shadow-lg active:scale-95">
+                    🔌 CONECTAR AUDIO Y ENTRAR
+                </button>
+            </div>
+        </div>
+
+        <div id="icons-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-3 sm:p-5 overflow-y-auto backdrop-blur-md">
+            <div class="bg-slate-900 border-4 border-cyan-400 rounded-[2rem] p-4 sm:p-6 max-w-4xl w-full shadow-[0_0_50px_rgba(34,211,238,0.3)] my-auto">
+                <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3 mb-4">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-black text-cyan-400 uppercase tracking-wide flex items-center gap-2">
+                            🎨 SUBIR EMOJIS O ÍCONOS POR ALUMNO
+                        </h2>
+                        <p class="text-slate-400 text-xs">Sube PNG, JPG, WEBP o SVG (o pega un emoji) y queda guardado automáticamente.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-3 py-2 rounded-xl text-xs cursor-pointer transition-all shadow">
+                            📁 Subir Varios a la Vez
+                            <input type="file" accept="image/*" multiple class="hidden" onchange="uploadMultipleIcons(event)" />
+                        </label>
+                        <button onclick="restoreDefaultEmojis()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-black px-3 py-2 rounded-xl text-xs transition-all">
+                            ↺ Restaurar
+                        </button>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-3 py-2 rounded-xl text-xs cursor-pointer transition-all shadow">
-                        📁 Subir Varios a la Vez
-                        <input type="file" accept="image/*" multiple class="hidden" onchange="uploadMultipleIcons(event)" />
-                    </label>
-                    <button onclick="restoreDefaultEmojis()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-black px-3 py-2 rounded-xl text-xs transition-all">
-                        ↺ Restaurar
+                <div id="emoji-editor-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[56vh] overflow-y-auto pr-1"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-800">
+                    <span id="icon-storage-status" class="text-xs text-emerald-400 font-bold">✅ Todo cambio se guarda automáticamente.</span>
+                    <button onclick="closeIconsModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-6 py-2.5 rounded-xl text-sm shadow-lg active:scale-95 transition-all">
+                        ✅ LISTO Y APLICAR
                     </button>
                 </div>
             </div>
-            <div id="emoji-editor-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[56vh] overflow-y-auto pr-1"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-800">
-                <span id="icon-storage-status" class="text-xs text-emerald-400 font-bold">✅ Todo cambio se guarda automáticamente.</span>
-                <button onclick="closeIconsModal()" class="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black px-6 py-2.5 rounded-xl text-sm shadow-lg active:scale-95 transition-all">
-                    ✅ LISTO Y APLICAR
-                </button>
+        </div>
+
+        <div id="awards-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-3 sm:p-6 overflow-y-auto backdrop-blur-md">
+            <div class="bg-slate-900 border-4 border-amber-400 rounded-[2rem] p-4 sm:p-7 max-w-5xl w-full shadow-[0_0_60px_rgba(245,158,11,0.4)] my-auto">
+                <div class="text-center mb-4">
+                    <span class="bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest">
+                        🎁 PREMIO DE LA RONDA: <span id="award-prize-display" class="text-white">⭐ STICKER ESPECIAL</span>
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-amber-400 mt-2 tracking-wide uppercase drop-shadow">
+                        🏆 ¡CUADRO DE HONOR Y PREMIACIÓN! 🏆
+                    </h2>
+                    <p id="awards-subtitle" class="text-slate-300 text-sm mt-1 font-bold">¡Felicitaciones a nuestros exploradores!</p>
+                </div>
+                <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end my-4"></div>
+                <div class="bg-slate-950/80 border-2 border-slate-800 rounded-2xl p-3 mt-3">
+                    <h3 class="text-xs uppercase tracking-widest text-slate-400 font-black mb-2 flex items-center justify-between">
+                        <span>📋 RANKING GENERAL</span>
+                        <span class="text-amber-400">TOP CLASE</span>
+                    </h3>
+                    <div id="awards-full-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-1"></div>
+                </div>
+                <div class="flex flex-wrap justify-center gap-3 mt-4">
+                    <button onclick="playVictorySFX()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-sm shadow-lg active:scale-95 transition-all">
+                        🎺 ¡FANFARRIA!
+                    </button>
+                    <button onclick="closeAwardsModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black px-5 py-2.5 rounded-xl text-sm active:scale-95 transition-all">
+                        ✖️ CERRAR
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div id="awards-modal" class="hidden fixed inset-0 bg-slate-950/95 z-50 flex flex-col items-center justify-center p-3 sm:p-6 overflow-y-auto backdrop-blur-md">
-        <div class="bg-slate-900 border-4 border-amber-400 rounded-[2rem] p-4 sm:p-7 max-w-5xl w-full shadow-[0_0_60px_rgba(245,158,11,0.4)] my-auto">
-            <div class="text-center mb-4">
-                <span class="bg-amber-500/20 border border-amber-400 text-amber-300 text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest">
-                    🎁 PREMIO DE LA RONDA: <span id="award-prize-display" class="text-white">⭐ STICKER ESPECIAL</span>
+        <header class="w-full mx-auto bg-slate-900/95 border border-slate-700/70 p-2.5 sm:p-3 rounded-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <h1 id="app-title-heading" class="text-xl sm:text-2xl font-black text-amber-400 uppercase tracking-wide truncate flex items-center gap-1.5">
+                    🌋 CLASSQUEST HUB
+                </h1>
+                <span id="header-prize-badge" class="hidden md:inline-block text-xs bg-amber-500/15 border border-amber-400/40 text-amber-300 px-2.5 py-0.5 rounded-full font-black truncate">
+                    ⭐ Sticker Especial
                 </span>
-                <h2 class="text-2xl sm:text-4xl font-black text-amber-400 mt-2 tracking-wide uppercase drop-shadow">
-                    🏆 ¡CUADRO DE HONOR Y PREMIACIÓN! 🏆
-                </h2>
-                <p id="awards-subtitle" class="text-slate-300 text-sm mt-1 font-bold">¡Felicitaciones a nuestros exploradores!</p>
             </div>
-            <div id="podium-container" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end my-4"></div>
-            <div class="bg-slate-950/80 border-2 border-slate-800 rounded-2xl p-3 mt-3">
-                <h3 class="text-xs uppercase tracking-widest text-slate-400 font-black mb-2 flex items-center justify-between">
-                    <span>📋 RANKING GENERAL</span>
-                    <span class="text-amber-400">TOP CLASE</span>
-                </h3>
-                <div id="awards-full-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[210px] overflow-y-auto pr-1"></div>
-            </div>
-            <div class="flex flex-wrap justify-center gap-3 mt-4">
-                <button onclick="playVictorySFX()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl text-sm shadow-lg active:scale-95 transition-all">
-                    🎺 ¡FANFARRIA!
-                </button>
-                <button onclick="closeAwardsModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black px-5 py-2.5 rounded-xl text-sm active:scale-95 transition-all">
-                    ✖️ CERRAR
-                </button>
-            </div>
-        </div>
-    </div>
 
-    <header class="w-full mx-auto bg-slate-900/95 border border-slate-700/70 p-2.5 sm:p-3 rounded-2xl backdrop-blur-md flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-            <h1 id="app-title-heading" class="text-xl sm:text-2xl font-black text-amber-400 uppercase tracking-wide truncate flex items-center gap-1.5">
-                🌋 CLASSQUEST HUB
-            </h1>
-            <span id="header-prize-badge" class="hidden md:inline-block text-xs bg-amber-500/15 border border-amber-400/40 text-amber-300 px-2.5 py-0.5 rounded-full font-black truncate">
-                ⭐ Sticker Especial
-            </span>
-        </div>
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-slate-800">
+                <button id="toggle-win-hazard" onclick="toggleDockWindow('hazard')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🌋 Amenaza</button>
+                <button id="toggle-win-points" onclick="toggleDockWindow('points')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🏁 Pista</button>
+                <button id="toggle-win-games" onclick="toggleDockWindow('games')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🎡 Ruleta/Bomba</button>
+                <button id="toggle-win-teams" onclick="toggleDockWindow('teams')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🛡️ Equipos</button>
+                <button id="toggle-win-seating" onclick="toggleDockWindow('seating')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🪑 Puestos</button>
+                <button id="toggle-win-awards" onclick="toggleDockWindow('awards')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🚁 Rescate</button>
+                <span class="text-slate-700 mx-0.5">|</span>
+                <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5">
+                    <button onclick="adjustUiZoom(-0.08)" title="Reducir texto" class="px-1.5 text-xs font-black text-slate-300 hover:text-amber-300">A-</button>
+                    <span id="zoom-level-label" class="text-[11px] font-black text-amber-300 min-w-[38px] text-center">100%</span>
+                    <button onclick="adjustUiZoom(0.08)" title="Agrandar texto" class="px-1.5 text-xs font-black text-slate-300 hover:text-amber-300">A+</button>
+                </div>
+                <div class="flex items-center gap-1 bg-slate-900 border border-cyan-500/40 rounded-lg px-1.5 py-0.5">
+                    <button onclick="adjustAvatarZoom(-0.15)" title="Reducir emojis" class="px-1.5 text-xs font-black text-cyan-300 hover:text-white">🙂-</button>
+                    <span id="avatar-zoom-label" class="text-[11px] font-black text-cyan-300 min-w-[38px] text-center">145%</span>
+                    <button onclick="adjustAvatarZoom(0.15)" title="Hacer emojis gigantes" class="px-1.5 text-xs font-black text-cyan-300 hover:text-white">🤩+</button>
+                </div>
+                <button id="btn-mini-stars" onclick="toggleMiniStarsWindow()" class="px-2.5 py-1 rounded-lg text-xs font-black border border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-all">⭐ Mini Nombres</button>
+                <button id="btn-compact-mode" onclick="toggleCompactMode()" class="px-2.5 py-1 rounded-lg text-xs font-black border border-cyan-500/40 bg-cyan-950/50 text-cyan-300 hover:bg-cyan-900/60 transition-all">📐 Esquinado</button>
+            </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-slate-800">
-            <button id="toggle-win-hazard" onclick="toggleDockWindow('hazard')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🌋 Amenaza</button>
-            <button id="toggle-win-points" onclick="toggleDockWindow('points')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🏁 Pista</button>
-            <button id="toggle-win-games" onclick="toggleDockWindow('games')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🎡 Ruleta/Bomba</button>
-            <button id="toggle-win-teams" onclick="toggleDockWindow('teams')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🛡️ Equipos</button>
-            <button id="toggle-win-seating" onclick="toggleDockWindow('seating')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🪑 Puestos</button>
-            <button id="toggle-win-awards" onclick="toggleDockWindow('awards')" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all">🚁 Rescate</button>
-            <span class="text-slate-700 mx-0.5">|</span>
-            <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5">
-                <button onclick="adjustUiZoom(-0.08)" title="Reducir texto" class="px-1.5 text-xs font-black text-slate-300 hover:text-amber-300">A-</button>
-                <span id="zoom-level-label" class="text-[11px] font-black text-amber-300 min-w-[38px] text-center">100%</span>
-                <button onclick="adjustUiZoom(0.08)" title="Agrandar texto" class="px-1.5 text-xs font-black text-slate-300 hover:text-amber-300">A+</button>
-            </div>
-            <div class="flex items-center gap-1 bg-slate-900 border border-cyan-500/40 rounded-lg px-1.5 py-0.5">
-                <button onclick="adjustAvatarZoom(-0.15)" title="Reducir emojis" class="px-1.5 text-xs font-black text-cyan-300 hover:text-white">🙂-</button>
-                <span id="avatar-zoom-label" class="text-[11px] font-black text-cyan-300 min-w-[38px] text-center">145%</span>
-                <button onclick="adjustAvatarZoom(0.15)" title="Hacer emojis gigantes" class="px-1.5 text-xs font-black text-cyan-300 hover:text-white">🤩+</button>
-            </div>
-            <button id="btn-mini-stars" onclick="toggleMiniStarsWindow()" class="px-2.5 py-1 rounded-lg text-xs font-black border border-amber-400/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-all">⭐ Mini Nombres</button>
-            <button id="btn-compact-mode" onclick="toggleCompactMode()" class="px-2.5 py-1 rounded-lg text-xs font-black border border-cyan-500/40 bg-cyan-950/50 text-cyan-300 hover:bg-cyan-900/60 transition-all">📐 Esquinado</button>
-        </div>
-
-        <div class="flex items-center gap-1.5">
-            <div class="bg-slate-800 px-3 py-1 rounded-xl text-center border border-slate-700">
-                <span class="text-xs text-slate-400 font-bold mr-1">🚁</span>
-                <span id="saved-counter" class="text-base font-black text-emerald-400">0/10</span>
-            </div>
-            <div class="bg-slate-800 px-3 py-1 rounded-xl text-center border border-slate-700">
-                <span id="status-badge" class="text-xs font-black text-emerald-400 uppercase">Estable 🟢</span>
-            </div>
-        </div>
-    </header>
-
-    <main id="workspace-grid" class="w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-3 flex-grow items-start">
-        <section id="win-hazard" class="dock-window xl:col-span-6 bg-slate-950/90 border-2 border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden pl-14 sm:pl-20">
-            <div id="hazard-sidebar" class="absolute left-0 bottom-0 top-0 w-11 sm:w-16 bg-slate-900/95 border-r-2 border-slate-700 flex flex-col justify-between items-center py-4 z-10 shadow-2xl">
-                <div id="hazard-label-top" class="text-[10px] sm:text-xs font-black text-red-400 tracking-widest uppercase lava-indicator-text">LÍMITE 🚨</div>
-                <div class="text-[10px] sm:text-xs font-black text-amber-400 tracking-widest uppercase lava-indicator-text">AVANCE ⚡</div>
-                <div class="text-[10px] sm:text-xs font-black text-emerald-400 tracking-widest uppercase lava-indicator-text">SALVO 🟢</div>
-                <div class="absolute left-0 bottom-0 w-full bg-gradient-to-t from-red-700 via-orange-500 to-yellow-400 transition-all duration-1000 z-[-1]" id="hazard-level-bar" style="height: 0%;">
-                    <div class="absolute inset-0 bg-white/20 mix-blend-overlay animate-pulse"></div>
+            <div class="flex items-center gap-1.5">
+                <div class="bg-slate-800 px-3 py-1 rounded-xl text-center border border-slate-700">
+                    <span class="text-xs text-slate-400 font-bold mr-1">🚁</span>
+                    <span id="saved-counter" class="text-base font-black text-emerald-400">0/10</span>
+                </div>
+                <div class="bg-slate-800 px-3 py-1 rounded-xl text-center border border-slate-700">
+                    <span id="status-badge" class="text-xs font-black text-emerald-400 uppercase">Estable 🟢</span>
                 </div>
             </div>
+        </header>
 
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800/80">
-                <div class="flex items-center gap-2">
-                    <span id="hazard-window-title" class="text-sm font-black uppercase tracking-wider text-amber-400">🌋 Escenario Volcán</span>
-                    <select id="hazard-select" onchange="onHazardChanged()" class="bg-slate-900 text-amber-300 font-black px-2.5 py-1 rounded-lg border border-amber-500/40 text-xs outline-none cursor-pointer">
-                        <option value="volcano">🌋 Volcán</option>
-                        <option value="shark">🦈 Tiburón</option>
-                        <option value="ufo">👾 Invasión</option>
-                        <option value="rocket">🚀 Cohete</option>
-                    </select>
+        <main id="workspace-grid" class="w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-3 flex-grow items-start">
+            <section id="win-hazard" class="dock-window xl:col-span-6 bg-slate-950/90 border-2 border-slate-800 rounded-3xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden pl-14 sm:pl-20">
+                <div id="hazard-sidebar" class="absolute left-0 bottom-0 top-0 w-11 sm:w-16 bg-slate-900/95 border-r-2 border-slate-700 flex flex-col justify-between items-center py-4 z-10 shadow-2xl">
+                    <div id="hazard-label-top" class="text-[10px] sm:text-xs font-black text-red-400 tracking-widest uppercase lava-indicator-text">LÍMITE 🚨</div>
+                    <div class="text-[10px] sm:text-xs font-black text-amber-400 tracking-widest uppercase lava-indicator-text">AVANCE ⚡</div>
+                    <div class="text-[10px] sm:text-xs font-black text-emerald-400 tracking-widest uppercase lava-indicator-text">SALVO 🟢</div>
+                    <div class="absolute left-0 bottom-0 w-full bg-gradient-to-t from-red-700 via-orange-500 to-yellow-400 transition-all duration-1000 z-[-1]" id="hazard-level-bar" style="height: 0%;">
+                        <div class="absolute inset-0 bg-white/20 mix-blend-overlay animate-pulse"></div>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="openIconsModal()" class="text-xs bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 px-2.5 py-1 rounded-lg font-black">🎨 Íconos</button>
-                    <button onclick="toggleFocusWindow('hazard')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
-                    <button onclick="toggleDockWindow('hazard')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
-                </div>
-            </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 relative py-1">
-                <div class="z-10 text-center">
-                    <div id="giant-timer" class="text-5xl sm:text-6xl font-black font-mono tracking-wider text-amber-400 bg-black/90 px-6 py-2.5 rounded-2xl border-2 border-amber-500/50 inline-block shadow-lg">06:00</div>
-                </div>
-                <div id="hazard-art-container" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-slate-700 flex items-center justify-center text-6xl sm:text-7xl shake-light shrink-0 select-none">
-                    <span id="hazard-emoji-art">🌋</span>
-                </div>
-            </div>
-
-            <div class="bg-red-950/20 border border-red-500/30 p-3 rounded-2xl mt-2.5">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <h3 class="text-xs uppercase tracking-wider text-red-400 font-black">🚨 Toca al alumno al terminar para rescatarlo</h3>
-                    <span class="text-xs text-amber-300 font-black">Rescate = +Pts</span>
-                </div>
-                <div id="danger-zone" class="kids-responsive-grid"></div>
-            </div>
-        </section>
-
-        <div id="side-windows-stack" class="xl:col-span-6 flex flex-col gap-3">
-            <section id="win-points" class="dock-window bg-slate-900/95 border-2 border-amber-500/40 rounded-3xl p-3 sm:p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800/80">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-base sm:text-lg font-black text-amber-400 uppercase tracking-wide">🏁 Pista Visual de Puntos</h3>
-                        <span id="leader-pill" class="text-xs bg-yellow-400 text-slate-950 px-2.5 py-0.5 rounded-full font-black">👑 Líder: —</span>
+                        <span id="hazard-window-title" class="text-sm font-black uppercase tracking-wider text-amber-400">🌋 Escenario Volcán</span>
+                        <select id="hazard-select" onchange="onHazardChanged()" class="bg-slate-900 text-amber-300 font-black px-2.5 py-1 rounded-lg border border-amber-500/40 text-xs outline-none cursor-pointer">
+                            <option value="volcano">🌋 Volcán</option>
+                            <option value="shark">🦈 Tiburón</option>
+                            <option value="ufo">👾 Invasión</option>
+                            <option value="rocket">🚀 Cohete</option>
+                        </select>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <div class="flex bg-slate-950 p-0.5 rounded-xl border border-slate-800">
-                            <button onclick="setPointStep(1)" data-step="1" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+1</button>
-                            <button onclick="setPointStep(2)" data-step="2" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+2</button>
-                            <button onclick="setPointStep(3)" data-step="3" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+3</button>
-                            <button onclick="setPointStep(5)" data-step="5" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+5</button>
-                        </div>
-                        <button id="btn-sort-points" onclick="toggleSortByPoints()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-black border border-slate-700">🏆 Podio/Pista</button>
-                        <button onclick="toggleFocusWindow('points')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
-                        <button onclick="toggleDockWindow('points')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
+                        <button onclick="openIconsModal()" class="text-xs bg-cyan-950/80 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 px-2.5 py-1 rounded-lg font-black">🎨 Íconos</button>
+                        <button onclick="toggleFocusWindow('hazard')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
+                        <button onclick="toggleDockWindow('hazard')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
                     </div>
                 </div>
-                <div id="quick-points-grid" class="flex flex-col gap-2.5 max-h-[470px] overflow-y-auto pr-1"></div>
+
+                <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 relative py-1">
+                    <div class="z-10 text-center">
+                        <div id="giant-timer" class="text-5xl sm:text-6xl font-black font-mono tracking-wider text-amber-400 bg-black/90 px-6 py-2.5 rounded-2xl border-2 border-amber-500/50 inline-block shadow-lg">06:00</div>
+                    </div>
+                    <div id="hazard-art-container" class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900/90 border-2 border-slate-700 flex items-center justify-center text-6xl sm:text-7xl shake-light shrink-0 select-none">
+                        <span id="hazard-emoji-art">🌋</span>
+                    </div>
+                </div>
+
+                <div class="bg-red-950/20 border border-red-500/30 p-3 rounded-2xl mt-2.5">
+                    <div class="flex items-center justify-between gap-2 mb-2.5">
+                        <h3 class="text-xs uppercase tracking-wider text-red-400 font-black">🚨 Toca al alumno al terminar para rescatarlo</h3>
+                        <span class="text-xs text-amber-300 font-black">Rescate = +Pts</span>
+                    </div>
+                    <div id="danger-zone" class="kids-responsive-grid"></div>
+                </div>
             </section>
 
-            <section id="win-games" class="dock-window bg-slate-900/95 border-2 border-purple-500/40 rounded-3xl p-3 sm:p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
-                    <h3 class="text-base font-black text-purple-300 uppercase tracking-wide">🎡 Ruleta & Tingo-Tingo-Tango</h3>
-                    <div class="flex items-center gap-1.5">
-                        <button id="tab-wheel" onclick="switchMiniGameTab('wheel')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-purple-500 text-slate-950 transition-all">🎡 Ruleta</button>
-                        <button id="tab-bomb" onclick="switchMiniGameTab('bomb')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300 hover:text-white transition-all">💣 Tingo-Tango</button>
-                        <button onclick="toggleFocusWindow('games')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
-                        <button onclick="toggleDockWindow('games')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
-                    </div>
-                </div>
-
-                <div id="panel-wheel" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-                    <div class="sm:col-span-5 flex flex-col items-center justify-center relative py-1">
-                        <div class="text-2xl leading-none select-none z-10 -mb-2">🔻</div>
-                        <canvas id="wheel-canvas" width="210" height="210" class="w-44 h-44 sm:w-48 sm:h-48 rounded-full border-4 border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.25)]"></canvas>
-                    </div>
-                    <div class="sm:col-span-7 flex flex-col gap-2.5">
-                        <div id="wheel-picked-box" class="bg-slate-950 border border-purple-500/35 rounded-2xl p-3 text-center min-h-[84px] flex flex-col items-center justify-center">
-                            <span class="text-xs text-slate-400 font-bold">Alumno elegido:</span>
-                            <div id="wheel-picked-name" class="text-lg sm:text-xl font-black text-amber-300 mt-0.5">¡Gira la ruleta!</div>
+            <div id="side-windows-stack" class="xl:col-span-6 flex flex-col gap-3">
+                <section id="win-points" class="dock-window bg-slate-900/95 border-2 border-amber-500/40 rounded-3xl p-3 sm:p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base sm:text-lg font-black text-amber-400 uppercase tracking-wide">🏁 Pista Visual de Puntos</h3>
+                            <span id="leader-pill" class="text-xs bg-yellow-400 text-slate-950 px-2.5 py-0.5 rounded-full font-black">👑 Líder: —</span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button id="btn-spin-wheel" onclick="spinStudentWheel()" class="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-sm shadow active:scale-95 transition-all">🎯 GIRAR RULETA</button>
-                            <button onclick="awardPickedWheelKid(this)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3.5 rounded-xl text-sm shadow active:scale-95 transition-all">+Pts Elegido</button>
+                        <div class="flex items-center gap-1.5">
+                            <div class="flex bg-slate-950 p-0.5 rounded-xl border border-slate-800">
+                                <button onclick="setPointStep(1)" data-step="1" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+1</button>
+                                <button onclick="setPointStep(2)" data-step="2" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+2</button>
+                                <button onclick="setPointStep(3)" data-step="3" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+3</button>
+                                <button onclick="setPointStep(5)" data-step="5" class="step-btn px-2.5 py-1 rounded-lg text-xs font-black transition-all">+5</button>
+                            </div>
+                            <button id="btn-sort-points" onclick="toggleSortByPoints()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-black border border-slate-700">🏆 Podio/Pista</button>
+                            <button onclick="toggleFocusWindow('points')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
+                            <button onclick="toggleDockWindow('points')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
                         </div>
-                        <label class="inline-flex items-center gap-2 text-xs text-slate-300 font-bold cursor-pointer select-none">
-                            <input id="wheel-no-repeat" type="checkbox" class="rounded accent-purple-500 w-4 h-4" />
-                            <span>No repetir hasta que salgan todos</span>
-                        </label>
                     </div>
-                </div>
+                    <div id="quick-points-grid" class="flex flex-col gap-2.5 max-h-[470px] overflow-y-auto pr-1"></div>
+                </section>
 
-                <div id="panel-bomb" class="hidden flex flex-col gap-2.5">
-                    <div class="bg-slate-950 border border-orange-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div id="bomb-stage-icon" class="w-16 h-16 rounded-2xl bg-slate-900 border-2 border-orange-400/50 flex items-center justify-center text-4xl shrink-0">💣</div>
-                            <div class="min-w-0">
-                                <div class="text-xs uppercase tracking-wider text-orange-400 font-black">Turno / Bomba Musical</div>
-                                <div id="bomb-current-kid" class="text-lg sm:text-xl font-black text-white truncate">Listo para empezar</div>
-                                <div id="bomb-substatus" class="text-xs text-slate-400 font-bold">Pasa rápido de alumno en alumno</div>
+                <section id="win-games" class="dock-window bg-slate-900/95 border-2 border-purple-500/40 rounded-3xl p-3 sm:p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+                        <h3 class="text-base font-black text-purple-300 uppercase tracking-wide">🎡 Ruleta & Tingo-Tingo-Tango</h3>
+                        <div class="flex items-center gap-1.5">
+                            <button id="tab-wheel" onclick="switchMiniGameTab('wheel')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-purple-500 text-slate-950 transition-all">🎡 Ruleta</button>
+                            <button id="tab-bomb" onclick="switchMiniGameTab('bomb')" class="px-2.5 py-1 rounded-lg text-xs font-black bg-slate-800 text-slate-300 hover:text-white transition-all">💣 Tingo-Tango</button>
+                            <button onclick="toggleFocusWindow('games')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
+                            <button onclick="toggleDockWindow('games')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
+                        </div>
+                    </div>
+
+                    <div id="panel-wheel" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                        <div class="sm:col-span-5 flex flex-col items-center justify-center relative py-1">
+                            <div class="text-2xl leading-none select-none z-10 -mb-2">🔻</div>
+                            <canvas id="wheel-canvas" width="210" height="210" class="w-44 h-44 sm:w-48 sm:h-48 rounded-full border-4 border-amber-400 shadow-[0_0_24px_rgba(251,191,36,0.25)]"></canvas>
+                        </div>
+                        <div class="sm:col-span-7 flex flex-col gap-2.5">
+                            <div id="wheel-picked-box" class="bg-slate-950 border border-purple-500/35 rounded-2xl p-3 text-center min-h-[84px] flex flex-col items-center justify-center">
+                                <span class="text-xs text-slate-400 font-bold">Alumno elegido:</span>
+                                <div id="wheel-picked-name" class="text-lg sm:text-xl font-black text-amber-300 mt-0.5">¡Gira la ruleta!</div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button id="btn-spin-wheel" onclick="spinStudentWheel()" class="flex-1 bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-slate-950 font-black py-2.5 px-3 rounded-xl text-sm shadow active:scale-95 transition-all">🎯 GIRAR RULETA</button>
+                                <button onclick="awardPickedWheelKid(this)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 px-3.5 rounded-xl text-sm shadow active:scale-95 transition-all">+Pts Elegido</button>
+                            </div>
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-300 font-bold cursor-pointer select-none">
+                                <input id="wheel-no-repeat" type="checkbox" class="rounded accent-purple-500 w-4 h-4" />
+                                <span>No repetir hasta que salgan todos</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="panel-bomb" class="hidden flex flex-col gap-2.5">
+                        <div class="bg-slate-950 border border-orange-500/40 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div id="bomb-stage-icon" class="w-16 h-16 rounded-2xl bg-slate-900 border-2 border-orange-400/50 flex items-center justify-center text-4xl shrink-0">💣</div>
+                                <div class="min-w-0">
+                                    <div class="text-xs uppercase tracking-wider text-orange-400 font-black">Turno / Bomba Musical</div>
+                                    <div id="bomb-current-kid" class="text-lg sm:text-xl font-black text-white truncate">Listo para empezar</div>
+                                    <div id="bomb-substatus" class="text-xs text-slate-400 font-bold">Pasa rápido de alumno en alumno</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1.5 shrink-0">
+                                <button id="btn-toggle-bomb" onclick="toggleBombGame()" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs shadow active:scale-95 transition-all">▶ Iniciar</button>
+                                <button onclick="awardCurrentBombKid(this)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs active:scale-95 transition-all">+Pts Turno</button>
                             </div>
                         </div>
-                        <div class="flex flex-col gap-1.5 shrink-0">
-                            <button id="btn-toggle-bomb" onclick="toggleBombGame()" class="bg-orange-500 hover:bg-orange-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs shadow active:scale-95 transition-all">▶ Iniciar</button>
-                            <button onclick="awardCurrentBombKid(this)" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs active:scale-95 transition-all">+Pts Turno</button>
+                    </div>
+                </section>
+
+                <section id="win-teams" class="dock-window bg-slate-900/95 border-2 border-cyan-500/35 rounded-3xl p-3 sm:p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+                        <h3 class="text-base font-black text-cyan-400 uppercase tracking-wide">🛡️ Equipos en Vivo</h3>
+                        <div class="flex items-center gap-1.5">
+                            <select id="team-count-select" onchange="generateTeams()" class="bg-slate-800 text-cyan-300 font-black px-2.5 py-1 rounded-lg border border-cyan-500/40 text-xs outline-none">
+                                <option value="2" selected>2 Equipos</option>
+                                <option value="3">3 Equipos</option>
+                                <option value="4">4 Equipos</option>
+                                <option value="5">5 Equipos</option>
+                            </select>
+                            <button onclick="generateTeams()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-black px-2.5 py-1 rounded-lg text-xs transition-all">🎲 Mezclar</button>
+                            <button onclick="toggleFocusWindow('teams')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
+                            <button onclick="toggleDockWindow('teams')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
                         </div>
                     </div>
-                </div>
-            </section>
+                    <div id="teams-board" class="teams-responsive-grid max-h-[270px] overflow-y-auto pr-1"></div>
+                </section>
 
-            <section id="win-teams" class="dock-window bg-slate-900/95 border-2 border-cyan-500/35 rounded-3xl p-3 sm:p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
-                    <h3 class="text-base font-black text-cyan-400 uppercase tracking-wide">🛡️ Equipos en Vivo</h3>
-                    <div class="flex items-center gap-1.5">
-                        <select id="team-count-select" onchange="generateTeams()" class="bg-slate-800 text-cyan-300 font-black px-2.5 py-1 rounded-lg border border-cyan-500/40 text-xs outline-none">
-                            <option value="2" selected>2 Equipos</option>
-                            <option value="3">3 Equipos</option>
-                            <option value="4">4 Equipos</option>
-                            <option value="5">5 Equipos</option>
-                        </select>
-                        <button onclick="generateTeams()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-black px-2.5 py-1 rounded-lg text-xs transition-all">🎲 Mezclar</button>
-                        <button onclick="toggleFocusWindow('teams')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
-                        <button onclick="toggleDockWindow('teams')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
+                <section id="win-awards" class="dock-window bg-emerald-950/20 border-2 border-emerald-500/35 rounded-3xl p-3 sm:p-4 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-emerald-500/20">
+                        <span class="text-sm font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">🚁 Rescatados & Podio</span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="toggleFocusWindow('awards')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
+                            <button onclick="toggleDockWindow('awards')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
+                        </div>
                     </div>
-                </div>
-                <div id="teams-board" class="teams-responsive-grid max-h-[270px] overflow-y-auto pr-1"></div>
-            </section>
-
-            <section id="win-awards" class="dock-window bg-emerald-950/20 border-2 border-emerald-500/35 rounded-3xl p-3 sm:p-4 flex flex-col justify-between">
-                <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-emerald-500/20">
-                    <span class="text-sm font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">🚁 Rescatados & Podio</span>
-                    <div class="flex items-center gap-1">
-                        <button onclick="toggleFocusWindow('awards')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
-                        <button onclick="toggleDockWindow('awards')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
+                    <div class="bg-emerald-950/25 border border-emerald-500/20 rounded-xl p-2.5 mb-2.5 flex flex-col gap-1.5 overflow-y-auto max-h-[195px]" id="safe-zone">
+                        <div class="text-center text-emerald-500/60 text-xs py-3 font-bold" id="empty-safe-message">🚁 Ningún alumno rescatado aún. ¡El 1.º gana medalla de Oro! 🥇</div>
                     </div>
-                </div>
-                <div class="bg-emerald-950/25 border border-emerald-500/20 rounded-xl p-2.5 mb-2.5 flex flex-col gap-1.5 overflow-y-auto max-h-[195px]" id="safe-zone">
-                    <div class="text-center text-emerald-500/60 text-xs py-3 font-bold" id="empty-safe-message">🚁 Ningún alumno rescatado aún. ¡El 1.º gana medalla de Oro! 🥇</div>
-                </div>
-                <button onclick="openAwardsModal()" class="w-full mb-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-2.5 rounded-xl shadow-lg active:scale-95 transition-all uppercase tracking-wider text-xs flex items-center justify-center gap-1.5">🏆 VER PODIO DE PREMIACIÓN</button>
-                <div id="game-message" class="bg-slate-950/90 border border-slate-800 p-2.5 rounded-xl text-center text-xs font-black text-amber-400">¡Elige amenaza, tiempo, premio y pulsa INICIAR!</div>
-            </section>
+                    <button onclick="openAwardsModal()" class="w-full mb-2 bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-2.5 rounded-xl shadow-lg active:scale-95 transition-all uppercase tracking-wider text-xs flex items-center justify-center gap-1.5">🏆 VER PODIO DE PREMIACIÓN</button>
+                    <div id="game-message" class="bg-slate-950/90 border border-slate-800 p-2.5 rounded-xl text-center text-xs font-black text-amber-400">¡Elige amenaza, tiempo, premio y pulsa INICIAR!</div>
+                </section>
 
-            <section id="win-seating" class="dock-window bg-slate-900/95 border-2 border-teal-500/40 rounded-3xl p-3 sm:p-4">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
-                    <div>
-                        <h3 class="text-base font-black text-teal-300 uppercase tracking-wide">🪑 Mapa de Puestos del Aula</h3>
-                        <p class="text-[11px] text-slate-400">Arrastra cualquier alumno a un puesto o agrega/quita puestos.</p>
+                <section id="win-seating" class="dock-window bg-slate-900/95 border-2 border-teal-500/40 rounded-3xl p-3 sm:p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
+                        <div>
+                            <h3 class="text-base font-black text-teal-300 uppercase tracking-wide">🪑 Mapa de Puestos del Aula</h3>
+                            <p class="text-[11px] text-slate-400">Arrastra cualquier alumno a un puesto o agrega/quita puestos.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="addClassroomSeat()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs transition-all">+ Puesto</button>
+                            <button type="button" onclick="removeClassroomSeat()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-black px-2.5 py-1 rounded-lg text-xs border border-slate-700 transition-all">- Puesto</button>
+                            <button type="button" onclick="autoAssignSeats()" class="bg-cyan-950 hover:bg-cyan-900 text-cyan-300 font-black px-2.5 py-1 rounded-lg text-xs border border-cyan-500/40 transition-all">↺ Auto-ubicar</button>
+                            <button type="button" onclick="toggleFocusWindow('seating')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
+                            <button type="button" onclick="toggleDockWindow('seating')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="addClassroomSeat()" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-black px-2.5 py-1 rounded-lg text-xs transition-all">+ Puesto</button>
-                        <button type="button" onclick="removeClassroomSeat()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-black px-2.5 py-1 rounded-lg text-xs border border-slate-700 transition-all">- Puesto</button>
-                        <button type="button" onclick="autoAssignSeats()" class="bg-cyan-950 hover:bg-cyan-900 text-cyan-300 font-black px-2.5 py-1 rounded-lg text-xs border border-cyan-500/40 transition-all">↺ Auto-ubicar</button>
-                        <button type="button" onclick="toggleFocusWindow('seating')" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg font-black">⛶</button>
-                        <button type="button" onclick="toggleDockWindow('seating')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg font-bold">—</button>
-                    </div>
-                </div>
-                <div class="mb-2.5 bg-slate-950/90 border border-slate-800 rounded-xl py-1.5 px-3 text-center text-xs font-black text-slate-400 tracking-widest uppercase">📺 PIZARRA / FRENTE DEL AULA</div>
-                <div id="seating-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
-            </section>
-        </div>
-    </main>
-
-    <footer class="w-full mx-auto bg-slate-900/95 border-t-2 border-amber-500 p-2.5 sm:p-3 rounded-2xl flex flex-wrap gap-2 justify-between items-center">
-        <div class="flex flex-wrap items-center gap-2">
-            <select id="time-select" onchange="onSettingsChanged()" class="bg-slate-800 text-white font-black px-3 py-2 rounded-xl border border-slate-700 outline-none cursor-pointer text-xs">
-                <option value="240">⏱️ 4 Min</option>
-                <option value="360" selected>⏱️ 6 Min</option>
-                <option value="480">⏱️ 8 Min</option>
-                <option value="600">⏱️ 10 Min</option>
-            </select>
-            <select id="prize-select" onchange="updatePrizeLabel(); saveFullSession();" class="bg-slate-800 text-amber-300 font-black px-3 py-2 rounded-xl border border-amber-500/40 outline-none cursor-pointer text-xs">
-                <option value="⭐ Sticker Especial">🎁 Sticker</option>
-                <option value="👑 Líder de Fila">🎁 Líder Fila</option>
-                <option value="🎵 Elegir Canción">🎁 Canción</option>
-                <option value="💎 +3 Puntos Extra">🎁 +3 Pts</option>
-                <option value="🍬 Dulce / Sorpresa">🎁 Sorpresa</option>
-            </select>
-            <button id="btn-start" onclick="startGame()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl transition-all shadow-lg active:scale-95 text-sm">🚀 INICIAR</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="openIconsModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-black px-3 py-2 rounded-xl transition-all border border-cyan-300 text-xs">🎨 Subir Emojis</button>
-            <button id="btn-music" onclick="toggleMusic()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl transition-all border border-slate-700 text-xs">🎵 OFF</button>
-            <span id="save-status-indicator" class="text-xs font-black text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">💾 Guardado</span>
-            <button onclick="exportSessionBackup()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs">💾</button>
-            <label class="bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs cursor-pointer">📂<input type="file" accept="application/json,.json" class="hidden" onchange="importSessionBackup(event)" /></label>
-            <button onclick="resetGame(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs">🔄 Ronda</button>
-            <button onclick="wipeAllStorage()" class="bg-slate-900 hover:bg-red-950/60 text-red-400 font-bold px-2.5 py-2 rounded-xl border border-red-900/50 text-xs">🗑️</button>
-        </div>
-    </footer>
-
-    <aside id="mini-stars-window" class="hidden mini-stars-float bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-3 flex flex-col gap-2">
-        <div id="mini-stars-drag-handle" class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 cursor-move select-none">
-            <span class="text-xs font-black text-amber-300 uppercase tracking-wider">⭐ Mini Nombres</span>
-            <div class="flex items-center gap-1">
-                <button type="button" onclick="openPopoutStarsWindow()" class="bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 font-black px-2 py-0.5 rounded-lg text-[11px]">↗ Aparte</button>
-                <button type="button" onclick="toggleMiniStarsWindow(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-black px-2 py-0.5 rounded-lg text-[11px]">✕</button>
+                    <div class="mb-2.5 bg-slate-950/90 border border-slate-800 rounded-xl py-1.5 px-3 text-center text-xs font-black text-slate-400 tracking-widest uppercase">📺 PIZARRA / FRENTE DEL AULA</div>
+                    <div id="seating-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+                </section>
             </div>
-        </div>
-        <div id="mini-stars-list" class="flex flex-col gap-1.5 overflow-y-auto pr-0.5"></div>
-    </aside>
+        </main>
 
-    <!-- PANEL DE ACCESO DE PROFESOR -->
-    <div id="panel-profe" class="w-full mx-auto bg-slate-900/95 border-2 border-indigo-500/40 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-col gap-1">
-            <span class="text-xs font-black text-indigo-300 uppercase tracking-wider">☁️ Sincronización de Cuenta del Profesor</span>
-            <div id="estado-sesion" class="text-sm font-bold text-slate-200">Sesión: no iniciada</div>
-        </div>
-        <div id="form-auth" class="flex flex-wrap items-center gap-2">
-            <input id="correo-profe" type="email" placeholder="Correo del profesor" class="bg-slate-950 text-white placeholder-slate-400 border border-slate-700 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs outline-none" />
-            <input id="clave-profe" type="password" placeholder="Contraseña (mín. 6 caracteres)" class="bg-slate-950 text-white placeholder-slate-400 border border-slate-700 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs outline-none" />
-            <button id="btn-registrar" type="button" class="bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs transition-all active:scale-95">Crear cuenta</button>
-            <button id="btn-login" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs transition-all active:scale-95">Iniciar sesión</button>
-        </div>
-        <button id="btn-logout" type="button" class="hidden bg-slate-800 hover:bg-red-900/70 text-slate-200 hover:text-red-200 border border-slate-700 font-black px-4 py-2 rounded-xl text-xs transition-all active:scale-95">Cerrar sesión</button>
+        <footer class="w-full mx-auto bg-slate-900/95 border-t-2 border-amber-500 p-2.5 sm:p-3 rounded-2xl flex flex-wrap gap-2 justify-between items-center">
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="time-select" onchange="onSettingsChanged()" class="bg-slate-800 text-white font-black px-3 py-2 rounded-xl border border-slate-700 outline-none cursor-pointer text-xs">
+                    <option value="240">⏱️ 4 Min</option>
+                    <option value="360" selected>⏱️ 6 Min</option>
+                    <option value="480">⏱️ 8 Min</option>
+                    <option value="600">⏱️ 10 Min</option>
+                </select>
+                <select id="prize-select" onchange="updatePrizeLabel(); saveFullSession();" class="bg-slate-800 text-amber-300 font-black px-3 py-2 rounded-xl border border-amber-500/40 outline-none cursor-pointer text-xs">
+                    <option value="⭐ Sticker Especial">🎁 Sticker</option>
+                    <option value="👑 Líder de Fila">🎁 Líder Fila</option>
+                    <option value="🎵 Elegir Canción">🎁 Canción</option>
+                    <option value="💎 +3 Puntos Extra">🎁 +3 Pts</option>
+                    <option value="🍬 Dulce / Sorpresa">🎁 Sorpresa</option>
+                </select>
+                <button id="btn-start" onclick="startGame()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-5 py-2.5 rounded-xl transition-all shadow-lg active:scale-95 text-sm">🚀 INICIAR</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="openIconsModal()" class="bg-cyan-600 hover:bg-cyan-500 text-white font-black px-3 py-2 rounded-xl transition-all border border-cyan-300 text-xs">🎨 Subir Emojis</button>
+                <button id="btn-music" onclick="toggleMusic()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl transition-all border border-slate-700 text-xs">🎵 OFF</button>
+                <span id="save-status-indicator" class="text-xs font-black text-emerald-400 bg-emerald-950/50 border border-emerald-500/30 px-2.5 py-1.5 rounded-xl">💾 Guardado</span>
+                <button onclick="exportSessionBackup()" class="bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs">💾</button>
+                <label class="bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs cursor-pointer">📂<input type="file" accept="application/json,.json" class="hidden" onchange="importSessionBackup(event)" /></label>
+                <button onclick="resetGame(true)" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-2.5 py-2 rounded-xl border border-slate-700 text-xs">🔄 Ronda</button>
+                <button onclick="wipeAllStorage()" class="bg-slate-900 hover:bg-red-950/60 text-red-400 font-bold px-2.5 py-2 rounded-xl border border-red-900/50 text-xs">🗑️</button>
+                <button id="btn-logout" type="button" class="bg-slate-800 hover:bg-red-900/70 text-slate-200 hover:text-red-200 border border-slate-700 font-black px-3 py-2 rounded-xl text-xs transition-all active:scale-95">Salir</button>
+            </div>
+        </footer>
+
+        <aside id="mini-stars-window" class="hidden mini-stars-float bg-slate-950/95 border-2 border-amber-400/80 rounded-2xl p-3 flex flex-col gap-2">
+            <div id="mini-stars-drag-handle" class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 cursor-move select-none">
+                <span class="text-xs font-black text-amber-300 uppercase tracking-wider">⭐ Mini Nombres</span>
+                <div class="flex items-center gap-1">
+                    <button type="button" onclick="openPopoutStarsWindow()" class="bg-cyan-950 hover:bg-cyan-900 border border-cyan-500/40 text-cyan-300 font-black px-2 py-0.5 rounded-lg text-[11px]">↗ Aparte</button>
+                    <button type="button" onclick="toggleMiniStarsWindow(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-black px-2 py-0.5 rounded-lg text-[11px]">✕</button>
+                </div>
+            </div>
+            <div id="mini-stars-list" class="flex flex-col gap-1.5 overflow-y-auto pr-0.5"></div>
+        </aside>
+
     </div>
 
     <script>
@@ -1174,6 +1193,7 @@
         (function initProfesorAuthUI() {
             const cIn = document.getElementById("correo-profe"), pIn = document.getElementById("clave-profe");
             const st = document.getElementById("estado-sesion"), form = document.getElementById("form-auth");
+            const gate = document.getElementById("auth-gate"), appBox = document.getElementById("app-content");
             const bReg = document.getElementById("btn-registrar"), bLog = document.getElementById("btn-login"), bOut = document.getElementById("btn-logout");
             if (!bReg || !bLog || !bOut) return;
 
@@ -1186,8 +1206,9 @@
                 bindAuth.bound = true;
                 window.onCambioSesion(async user => {
                     if (user) {
-                        st.textContent = "Sesión activa: " + user.email;
-                        form.classList.add("hidden"); bOut.classList.remove("hidden");
+                        if (gate) gate.classList.add("hidden");
+                        if (appBox) appBox.classList.remove("hidden");
+                        if (st) st.textContent = "Sesión activa: " + user.email;
                         try {
                             const saved = await window.cargarDesdeFirebase();
                             if (saved && typeof applySessionData === "function") {
@@ -1198,8 +1219,9 @@
                             }
                         } catch (e) { console.error(e); }
                     } else {
-                        st.textContent = "Sesión: no iniciada";
-                        form.classList.remove("hidden"); bOut.classList.add("hidden");
+                        if (appBox) appBox.classList.add("hidden");
+                        if (gate) gate.classList.remove("hidden");
+                        if (st) st.textContent = "Inicia sesión o crea una cuenta para entrar";
                     }
                 });
             }

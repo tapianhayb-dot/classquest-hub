@@ -2446,6 +2446,51 @@
             });
         }
     </script>
+    const correoInput = document.getElementById("correo-profe");
+const claveInput = document.getElementById("clave-profe");
+const estadoSesion = document.getElementById("estado-sesion");
+const formAuth = document.getElementById("form-auth");
+const btnRegistrar = document.getElementById("btn-registrar");
+const btnLogin = document.getElementById("btn-login");
+const btnLogout = document.getElementById("btn-logout");
+
+btnRegistrar.addEventListener("click", async () => {
+  try {
+    await window.registrarProfesor(correoInput.value.trim(), claveInput.value);
+  } catch (err) {
+    alert("Error al crear cuenta: " + err.message);
+  }
+});
+
+btnLogin.addEventListener("click", async () => {
+  try {
+    await window.iniciarSesionProfesor(correoInput.value.trim(), claveInput.value);
+  } catch (err) {
+    alert("Error al iniciar sesión: " + err.message);
+  }
+});
+
+btnLogout.addEventListener("click", async () => {
+  await window.cerrarSesionProfesor();
+});
+
+window.onCambioSesion(async (user) => {
+  if (user) {
+    estadoSesion.textContent = "Sesión activa: " + user.email;
+    formAuth.style.display = "none";
+    btnLogout.style.display = "inline-block";
+
+    const datosGuardados = await window.cargarDesdeFirebase();
+    if (datosGuardados) {
+      // Aquí aplicas tus emojis y datos cargados desde la nube
+      console.log("Datos cargados desde Firestore:", datosGuardados);
+    }
+  } else {
+    estadoSesion.textContent = "Sesión: no iniciada";
+    formAuth.style.display = "flex";
+    btnLogout.style.display = "none";
+  }
+});
 <script type="module"></script>
 </body>
 </html>

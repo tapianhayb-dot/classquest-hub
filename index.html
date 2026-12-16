@@ -146,7 +146,7 @@
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.45); border-radius: 10px; }
         ::-webkit-scrollbar-thumb { background: #f59e0b; border-radius: 10px; }
-    
+
         .mini-stars-float {
             position: fixed;
             right: 1rem;
@@ -174,7 +174,6 @@
         .draggable-kid-chip:active {
             cursor: grabbing;
         }
-
     </style>
 </head>
 <body class="min-h-screen text-white flex flex-col justify-between p-2 sm:p-3 gap-3">
@@ -553,7 +552,6 @@
                 </div>
             </section>
 
-
             <!-- VENTANA 6: MAPA DE PUESTOS DEL AULA (ARRASTRAR Y SOLTAR) -->
             <section id="win-seating" class="dock-window bg-slate-900/95 border-2 border-teal-500/40 rounded-3xl p-3 sm:p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-800">
@@ -793,9 +791,9 @@
                     : "px-2.5 py-1 rounded-lg text-xs font-black border border-cyan-500/40 bg-cyan-950/50 text-cyan-300 hover:bg-cyan-900/60 transition-all";
             }
             if (compactCornerMode) {
-                activeWindows = { hazard: true, points: true, games: false, teams: false, awards: false };
+                activeWindows = { hazard: true, points: true, games: false, teams: false, awards: false, seating: false };
             } else {
-                activeWindows = { hazard: true, points: true, games: true, teams: true, awards: true };
+                activeWindows = { hazard: true, points: true, games: true, teams: true, awards: true, seating: true };
             }
             saveActiveWindows();
             applyActiveWindows();
@@ -1108,35 +1106,115 @@
             });
         }
 
+        function buildSessionPayload() {
+            return {
+                savedAt: new Date().toISOString(),
+                hazard: currentHazard,
+                uiZoom: uiZoom,
+                avatarZoom: avatarZoom,
+                kids: kids.map(k => ({
+                    id: k.id,
+                    name: k.name,
+                    fullName: k.fullName,
+                    emoji: k.emoji,
+                    status: k.status,
+                    rank: k.rank,
+                    rescueTime: k.rescueTime,
+                    stars: k.stars,
+                    points: k.points,
+                    icon: k.icon
+                })),
+                teams: teams,
+                seatsLayout: seatsLayout,
+                timeTotal: timeTotal,
+                timeRemaining: timeRemaining,
+                selectedTime: document.getElementById('time-select')?.value || '360',
+                selectedPrize: document.getElementById('prize-select')?.value || '⭐ Sticker Especial',
+                pointStep: currentPointStep,
+                teamCount: document.getElementById('team-count-select')?.value || '2',
+                activeWindows: activeWindows,
+                customIcons: customIcons
+            };
+        }
+
+        function applySessionData(data) {
+            if (!data || !Array.isArray(data.kids) || data.kids.length === 0) return false;
+
+            if (typeof data.uiZoom === 'number') uiZoom = data.uiZoom;
+            if (typeof data.avatarZoom === 'number') avatarZoom = data.avatarZoom;
+            applyUiZoom();
+
+            if (data.hazard && hazardPresets[data.hazard]) {
+                currentHazard = data.hazard;
+                const hSel = document.getElementById('hazard-select');
+                if (hSel) hSel.value = currentHazard;
+            }
+            if (data.customIcons && typeof data.customIcons === 'object') {
+                customIcons = data.customIcons;
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customIcons)); } catch (e) {}
+            }
+            if (Array.isArray(data.seatsLayout) && data.seatsLayout.length > 0) {
+                seatsLayout = data.seatsLayout;
+                try { localStorage.setItem(SEATING_KEY, JSON.stringify(seatsLayout)); } catch (e) {}
+            }
+            if (data.activeWindows && typeof data.activeWindows === 'object') {
+                activeWindows = { ...activeWindows, ...data.activeWindows };
+                applyActiveWindows();
+            }
+            if (data.selectedTime && document.getElementById('time-select')) {
+                document.getElementById('time-select').value = data.selectedTime;
+            }
+            if (data.selectedPrize && document.getElementById('prize-select')) {
+                document.getElementById('prize-select').value = data.selectedPrize;
+            }
+            if (typeof data.pointStep === 'number') {
+                currentPointStep = data.pointStep;
+            }
+            if (data.teamCount && document.getElementById('team-count-select')) {
+                document.getElementById('team-count-select').value = data.teamCount;
+            }
+
+            kids = initialKids.map(ik => {
+                const savedKid = data.kids.find(sk => sk.id === ik.id);
+                const baseIcon = getKidIcon(ik.id, ik.emoji);
+                if (savedKid) {
+                    const savedIcon = (savedKid.icon && savedKid.icon.value) ? savedKid.icon : baseIcon;
+                    return {
+                        ...ik,
+                        status: savedKid.status || 'danger',
+                        rank: savedKid.rank ?? null,
+                        rescueTime: savedKid.rescueTime ?? null,
+                        stars: savedKid.stars || 0,
+                        points: savedKid.points || 0,
+                        icon: savedIcon
+                    };
+                }
+                return { ...ik, icon: baseIcon };
+            });
+
+            timeTotal = parseInt(document.getElementById('time-select')?.value || data.timeTotal || 360, 10);
+            timeRemaining = typeof data.timeRemaining === 'number' ? data.timeRemaining : timeTotal;
+
+            if (Array.isArray(data.teams) && data.teams.length > 0) {
+                teams = data.teams;
+            } else {
+                generateTeams();
+            }
+
+            applyHazardVisuals();
+            setPointStep(currentPointStep);
+            updatePrizeLabel();
+            updateTimerDisplay();
+            renderAllViews();
+
+            const totalPts = kids.reduce((s, k) => s + (k.points || 0), 0);
+            document.getElementById('game-message').innerText = `💾 Sesión restaurada (${totalPts} pts acumulados).`;
+            return true;
+        }
+
         function saveFullSession(showNotice = false) {
+            const payload = buildSessionPayload();
             try {
-                const payload = {
-                    savedAt: new Date().toISOString(),
-                    hazard: currentHazard,
-                    uiZoom: uiZoom,
-                    avatarZoom: avatarZoom,
-                    kids: kids.map(k => ({
-                        id: k.id,
-                        name: k.name,
-                        fullName: k.fullName,
-                        emoji: k.emoji,
-                        status: k.status,
-                        rank: k.rank,
-                        rescueTime: k.rescueTime,
-                        stars: k.stars,
-                        points: k.points,
-                        icon: k.icon
-                    })),
-                    teams: teams,
-                    timeTotal: timeTotal,
-                    timeRemaining: timeRemaining,
-                    selectedTime: document.getElementById('time-select')?.value || '360',
-                    selectedPrize: document.getElementById('prize-select')?.value || '⭐ Sticker Especial',
-                    pointStep: currentPointStep,
-                    teamCount: document.getElementById('team-count-select')?.value || '2',
-                    activeWindows: activeWindows,
-                    customIcons: customIcons
-                };
                 localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
                 const badge = document.getElementById('save-status-indicator');
                 if (badge) {
@@ -1144,6 +1222,10 @@
                     badge.innerText = showNotice ? `💾 Guardado ${nowStr}` : `💾 ${nowStr}`;
                 }
             } catch (e) {}
+
+            if (typeof window.guardarEnFirebase === 'function') {
+                window.guardarEnFirebase(payload).catch(() => {});
+            }
         }
 
         function loadFullSession() {
@@ -1151,75 +1233,7 @@
                 const raw = localStorage.getItem(SESSION_KEY);
                 if (!raw) return false;
                 const data = JSON.parse(raw);
-                if (!data || !Array.isArray(data.kids) || data.kids.length === 0) return false;
-
-                if (typeof data.uiZoom === 'number') uiZoom = data.uiZoom;
-                if (typeof data.avatarZoom === 'number') avatarZoom = data.avatarZoom;
-                applyUiZoom();
-
-                if (data.hazard && hazardPresets[data.hazard]) {
-                    currentHazard = data.hazard;
-                    const hSel = document.getElementById('hazard-select');
-                    if (hSel) hSel.value = currentHazard;
-                }
-                if (data.customIcons && typeof data.customIcons === 'object') {
-                    customIcons = data.customIcons;
-                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(customIcons)); } catch (e) {}
-                }
-                if (data.activeWindows && typeof data.activeWindows === 'object') {
-                    activeWindows = { ...activeWindows, ...data.activeWindows };
-                    applyActiveWindows();
-                }
-                if (data.selectedTime && document.getElementById('time-select')) {
-                    document.getElementById('time-select').value = data.selectedTime;
-                }
-                if (data.selectedPrize && document.getElementById('prize-select')) {
-                    document.getElementById('prize-select').value = data.selectedPrize;
-                }
-                if (typeof data.pointStep === 'number') {
-                    currentPointStep = data.pointStep;
-                }
-                if (data.teamCount && document.getElementById('team-count-select')) {
-                    document.getElementById('team-count-select').value = data.teamCount;
-                }
-
-                kids = initialKids.map(ik => {
-                    const savedKid = data.kids.find(sk => sk.id === ik.id);
-                    const baseIcon = getKidIcon(ik.id, ik.emoji);
-                    if (savedKid) {
-                        return {
-                            ...ik,
-                            status: savedKid.status || 'danger',
-                            rank: savedKid.rank ?? null,
-                            rescueTime: savedKid.rescueTime ?? null,
-                            stars: savedKid.stars || 0,
-                            points: savedKid.points || 0,
-                            icon: (savedKid.icon && savedKid.icon.type === 'png' && savedKid.icon.value)
-                                ? savedKid.icon
-                                : baseIcon
-                        };
-                    }
-                    return { ...ik, icon: baseIcon };
-                });
-
-                timeTotal = parseInt(document.getElementById('time-select')?.value || data.timeTotal || 360, 10);
-                timeRemaining = typeof data.timeRemaining === 'number' ? data.timeRemaining : timeTotal;
-
-                if (Array.isArray(data.teams) && data.teams.length > 0) {
-                    teams = data.teams;
-                } else {
-                    generateTeams();
-                }
-
-                applyHazardVisuals();
-                setPointStep(currentPointStep);
-                updatePrizeLabel();
-                updateTimerDisplay();
-                renderAllViews();
-
-                const totalPts = kids.reduce((s, k) => s + (k.points || 0), 0);
-                document.getElementById('game-message').innerText = `💾 Sesión restaurada (${totalPts} pts acumulados).`;
-                return true;
+                return applySessionData(data);
             } catch (e) {
                 return false;
             }
@@ -1271,8 +1285,9 @@
             localStorage.removeItem(SESSION_KEY);
             localStorage.removeItem(STORAGE_KEY);
             localStorage.removeItem(WINDOWS_KEY);
+            localStorage.removeItem(SEATING_KEY);
             customIcons = {};
-            activeWindows = { hazard: true, points: true, games: true, teams: true, awards: true };
+            activeWindows = { hazard: true, points: true, games: true, teams: true, awards: true, seating: true };
             focusedWindowKey = null;
             wheelUsedIds = [];
             uiZoom = 1;
@@ -2352,218 +2367,4 @@
         }
 
         function renameSeat(seatId, newName) {
-            const seat = seatsLayout.find(s => s.seatId === seatId);
-            if (seat) {
-                seat.label = newName.trim() || "Mesa";
-                saveSeatingLayout();
-            }
-        }
-
-        function moveKidToSeat(kidId, targetSeatId) {
-            const kId = Number(kidId);
-            const tId = Number(targetSeatId);
-            if (!kId || !tId) return;
-
-            seatsLayout.forEach(seat => {
-                seat.kidIds = (seat.kidIds || []).filter(id => id !== kId);
-            });
-            const destSeat = seatsLayout.find(s => s.seatId === tId);
-            if (destSeat && !destSeat.kidIds.includes(kId)) {
-                destSeat.kidIds.push(kId);
-            }
-            saveSeatingLayout();
-            renderSeatingBoard();
-        }
-
-        function renderSeatingBoard() {
-            const grid = document.getElementById('seating-grid');
-            if (!grid) return;
-            ensureAllKidsInSeats();
-            grid.innerHTML = '';
-
-            seatsLayout.forEach(seat => {
-                const members = (seat.kidIds || []).map(id => kids.find(k => k.id === id)).filter(Boolean);
-                const seatPointsSum = members.reduce((acc, m) => acc + (m.points || 0), 0);
-
-                const slot = document.createElement('div');
-                slot.className = "seat-slot bg-slate-950/90 border-2 border-dashed border-teal-500/40 rounded-2xl p-2.5 flex flex-col justify-between gap-2";
-                slot.dataset.seatId = seat.seatId;
-
-                slot.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    slot.classList.add('drag-over');
-                });
-                slot.addEventListener('dragleave', () => {
-                    slot.classList.remove('drag-over');
-                });
-                slot.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    slot.classList.remove('drag-over');
-                    const idFromTransfer = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
-                    const finalId = idFromTransfer || draggedKidId;
-                    if (finalId) {
-                        moveKidToSeat(finalId, seat.seatId);
-                    }
-                    draggedKidId = null;
-                });
-
-                const membersHtml = members.length > 0
-                    ? members.map(m => `
-                        <div draggable="true" data-kid-id="${m.id}"
-                            class="draggable-kid-chip bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/70 rounded-xl px-2 py-1.5 flex items-center justify-between gap-1.5 shadow-sm">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="w-7 h-7 inline-flex items-center justify-center shrink-0">${renderIconHtml(m.icon, "text-xl", "w-7 h-7")}</span>
-                                <div class="min-w-0">
-                                    <div class="text-xs font-black text-white truncate" title="${m.fullName}">${m.name}</div>
-                                    <div class="text-[11px] font-black text-amber-300">${m.points || 0} pts</div>
-                                </div>
-                            </div>
-                            <button type="button" onclick="awardPoints(${m.id}, ${currentPointStep}, this)" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] shrink-0 active:scale-90">+${currentPointStep}</button>
-                        </div>
-                    `).join('')
-                    : `<div class="text-center text-[11px] text-slate-500 font-bold py-3">Suelta un alumno aquí</div>`;
-
-                slot.innerHTML = `
-                    <div class="flex items-center justify-between gap-1.5 border-b border-slate-800/80 pb-1.5">
-                        <input type="text" value="${seat.label}" onchange="renameSeat(${seat.seatId}, this.value)"
-                            class="bg-transparent text-xs font-black text-teal-300 uppercase tracking-wide w-full outline-none focus:bg-slate-900 px-1 rounded" title="Editar nombre del puesto" />
-                        <span class="text-[11px] font-black bg-teal-950 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-md shrink-0">${seatPointsSum} pts</span>
-                    </div>
-                    <div class="flex flex-col gap-1.5">${membersHtml}</div>
-                `;
-
-                slot.querySelectorAll('.draggable-kid-chip').forEach(chip => {
-                    chip.addEventListener('dragstart', (e) => {
-                        draggedKidId = chip.dataset.kidId;
-                        if (e.dataTransfer) {
-                            e.dataTransfer.setData('text/plain', chip.dataset.kidId);
-                            e.dataTransfer.effectAllowed = 'move';
-                        }
-                    });
-                });
-
-                grid.appendChild(slot);
-            });
-        }
-    </script>
-    <script>
-    const correoInput = document.getElementById("correo-profe");
-const claveInput = document.getElementById("clave-profe");
-const estadoSesion = document.getElementById("estado-sesion");
-const formAuth = document.getElementById("form-auth");
-const btnRegistrar = document.getElementById("btn-registrar");
-const btnLogin = document.getElementById("btn-login");
-const btnLogout = document.getElementById("btn-logout");
-
-btnRegistrar.addEventListener("click", async () => {
-  try {
-    await window.registrarProfesor(correoInput.value.trim(), claveInput.value);
-  } catch (err) {
-    alert("Error al crear cuenta: " + err.message);
-  }
-});
-
-btnLogin.addEventListener("click", async () => {
-  try {
-    await window.iniciarSesionProfesor(correoInput.value.trim(), claveInput.value);
-  } catch (err) {
-    alert("Error al iniciar sesión: " + err.message);
-  }
-});
-
-btnLogout.addEventListener("click", async () => {
-  await window.cerrarSesionProfesor();
-});
-
-window.onCambioSesion(async (user) => {
-  if (user) {
-    estadoSesion.textContent = "Sesión activa: " + user.email;
-    formAuth.style.display = "none";
-    btnLogout.style.display = "inline-block";
-
-    const datosGuardados = await window.cargarDesdeFirebase();
-    if (datosGuardados) {
-      // Aquí aplicas tus emojis y datos cargados desde la nube
-      console.log("Datos cargados desde Firestore:", datosGuardados);
-    }
-  } else {
-    estadoSesion.textContent = "Sesión: no iniciada";
-    formAuth.style.display = "flex";
-    btnLogout.style.display = "none";
-  }
-});
-</script>
-<div id="panel-profe" style="padding: 12px; margin: 12px 0; border: 1px solid #444; border-radius: 8px; background: #161a22; color: #fff;">
-  <div id="estado-sesion" style="margin-bottom: 8px; font-size: 14px;">Sesión: no iniciada</div>
-  <div id="form-auth" style="display: flex; flex-wrap: wrap; gap: 8px;">
-    <input id="correo-profe" type="email" placeholder="Correo del profesor" style="padding: 6px 10px; border-radius: 6px; color: #000;" />
-    <input id="clave-profe" type="password" placeholder="Contraseña (mín. 6 caracteres)" style="padding: 6px 10px; border-radius: 6px; color: #000;" />
-    <button id="btn-registrar" type="button" style="padding: 6px 12px; border-radius: 6px; cursor: pointer;">Crear cuenta</button>
-    <button id="btn-login" type="button" style="padding: 6px 12px; border-radius: 6px; cursor: pointer;">Iniciar sesión</button>
-  </div>
-  <button id="btn-logout" type="button" style="display: none; margin-top: 8px; padding: 6px 12px; border-radius: 6px; cursor: pointer;">Cerrar sesión</button>
-</div>
-
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-  import {
-    getAuth,
-    createUserWithEmailAndPassword,
-    signInWithEmailAndPassword,
-    signOut,
-    onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAIQyJn3LMbepPJJFDhQqO3qnamSwtjdU",
-    authDomain: "classquest-hub.firebaseapp.com",
-    projectId: "classquest-hub",
-    storageBucket: "classquest-hub.firebasestorage.app",
-    messagingSenderId: "916949711989",
-    appId: "1:916949711989:web:7147527aede01c63980c3c",
-    measurementId: "G-XY6CQDH6SZ"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
-
-  window.registrarProfesor = async function (correo, password) {
-    const cred = await createUserWithEmailAndPassword(auth, correo, password);
-    return cred.user;
-  };
-
-  window.iniciarSesionProfesor = async function (correo, password) {
-    const cred = await signInWithEmailAndPassword(auth, correo, password);
-    return cred.user;
-  };
-
-  window.cerrarSesionProfesor = async function () {
-    await signOut(auth);
-  };
-
-  window.guardarEnFirebase = async function (estadoApp) {
-    const user = auth.currentUser;
-    if (!user) throw new Error("Debes iniciar sesión primero.");
-    const docRef = doc(db, "usuarios", user.uid);
-    await setDoc(docRef, {
-      data: estadoApp,
-      updatedAt: new Date().toISOString()
-    });
-  };
-
-  window.cargarDesdeFirebase = async function () {
-    const user = auth.currentUser;
-    if (!user) return null;
-    const docRef = doc(db, "usuarios", user.uid);
-    const snap = await getDoc(docRef);
-    return snap.exists() ? snap.data().data : null;
-  };
-
-  window.onCambioSesion = function (callback) {
-    onAuthStateChanged(auth, callback);
-  };
-</script>
-</body>
-</html>
+            const

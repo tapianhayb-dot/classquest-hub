@@ -2493,6 +2493,77 @@ window.onCambioSesion(async (user) => {
   }
 });
 </script>
-<script type="module"></script>
+<div id="panel-profe" style="padding: 12px; margin: 12px 0; border: 1px solid #444; border-radius: 8px; background: #161a22; color: #fff;">
+  <div id="estado-sesion" style="margin-bottom: 8px; font-size: 14px;">Sesión: no iniciada</div>
+  <div id="form-auth" style="display: flex; flex-wrap: wrap; gap: 8px;">
+    <input id="correo-profe" type="email" placeholder="Correo del profesor" style="padding: 6px 10px; border-radius: 6px; color: #000;" />
+    <input id="clave-profe" type="password" placeholder="Contraseña (mín. 6 caracteres)" style="padding: 6px 10px; border-radius: 6px; color: #000;" />
+    <button id="btn-registrar" type="button" style="padding: 6px 12px; border-radius: 6px; cursor: pointer;">Crear cuenta</button>
+    <button id="btn-login" type="button" style="padding: 6px 12px; border-radius: 6px; cursor: pointer;">Iniciar sesión</button>
+  </div>
+  <button id="btn-logout" type="button" style="display: none; margin-top: 8px; padding: 6px 12px; border-radius: 6px; cursor: pointer;">Cerrar sesión</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAIQyJn3LMbepPJJFDhQqO3qnamSwtjdU",
+    authDomain: "classquest-hub.firebaseapp.com",
+    projectId: "classquest-hub",
+    storageBucket: "classquest-hub.firebasestorage.app",
+    messagingSenderId: "916949711989",
+    appId: "1:916949711989:web:7147527aede01c63980c3c",
+    measurementId: "G-XY6CQDH6SZ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  window.registrarProfesor = async function (correo, password) {
+    const cred = await createUserWithEmailAndPassword(auth, correo, password);
+    return cred.user;
+  };
+
+  window.iniciarSesionProfesor = async function (correo, password) {
+    const cred = await signInWithEmailAndPassword(auth, correo, password);
+    return cred.user;
+  };
+
+  window.cerrarSesionProfesor = async function () {
+    await signOut(auth);
+  };
+
+  window.guardarEnFirebase = async function (estadoApp) {
+    const user = auth.currentUser;
+    if (!user) throw new Error("Debes iniciar sesión primero.");
+    const docRef = doc(db, "usuarios", user.uid);
+    await setDoc(docRef, {
+      data: estadoApp,
+      updatedAt: new Date().toISOString()
+    });
+  };
+
+  window.cargarDesdeFirebase = async function () {
+    const user = auth.currentUser;
+    if (!user) return null;
+    const docRef = doc(db, "usuarios", user.uid);
+    const snap = await getDoc(docRef);
+    return snap.exists() ? snap.data().data : null;
+  };
+
+  window.onCambioSesion = function (callback) {
+    onAuthStateChanged(auth, callback);
+  };
+</script>
 </body>
 </html>
